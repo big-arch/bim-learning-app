@@ -25,6 +25,18 @@ const files = [
   "data/course-english.js",
   "data/course-software.js",
   "data/workshops.js",
+  "data/lab-sources.js",
+  "data/lab-kit.js",
+  "data/labs-design.js",
+  "data/labs-coordination.js",
+  "data/labs-project.js",
+  "data/labs-modeling.js",
+  "data/labs-delivery.js",
+  "data/labs-terrain.js",
+  "data/labs-visual.js",
+  "data/labs-drawings.js",
+  "data/labs-team.js",
+  "data/labs-server.js",
   "data/editor-changes.js",
   "data/glossary.js",
   "data/videos.js",
@@ -281,6 +293,40 @@ if (HR && HPX) {
 const lessons = C.courses.reduce((a, c) => a + c.lessons.length, 0);
 const questions = C.courses.reduce((a, c) => a + c.lessons.reduce((b, l) => b + l.questions.length, 0), 0);
 
+const { labs, byId: labsById } = global.window.BIM_LABS;
+const labZones = new Set(["tab", "tool", "tree", "dialog", "field", "number", "point"]);
+const editor = fs.readFileSync(path.join(root, "editor.html"), "utf8");
+for (const file of files.filter(f => f.startsWith("data/lab"))) {
+  if (!editor.includes(file)) errors.push("редактор не загружает " + file);
+}
+for (const file of ["lab-ui.js", "lab-scenes.js", "labs.css"]) {
+  if (!html.includes(file) || !sw.includes("./" + file) || !fs.existsSync(path.join(root,file))) {
+    errors.push("нет рабочего или офлайн-подключения " + file);
+  }
+}
+for (const course of C.courses) {
+  for (const lesson of course.lessons) {
+    for (const block of lesson.blocks || []) {
+      if (block.type === "lab" && !labsById[block.lab]) errors.push(lesson.id + ": отсутствует рабочее место");
+      if (block.type === "labset" && (!block.ids.length || block.ids.some(id => !labsById[id]))) errors.push(lesson.id + ": недоступная практика");
+    }
+  }
+}
+for (const lab of labs) {
+  if (!lessonIds.has(lab.id) || !lab.brief || !lab.diagnosis || !lab.result) errors.push(lab.id + ": нет урока или разбора");
+  if (!/^https:\/\//.test(global.window.BIM_LAB_SOURCES[lab.source]?.url || "")) errors.push(lab.id + ": нет ссылки на материал разработчика");
+  for (const [i, step] of lab.steps.entries()) {
+    const fail = message => errors.push(lab.id + ", шаг " + (i+1) + ": " + message);
+    if (!labZones.has(step.zone) || !step.prompt || !step.why) fail("нет действия или объяснения");
+    const options = [step.answer, ...step.alternatives];
+    if (step.zone === "number") {
+      if (!step.unit || !global.window.BIM_LABS.matchesNumber(step.answer,step.answer)) fail("нет числового ответа с единицей");
+    } else if (options.length < 2 || options.some(s => !s) || new Set(options).size !== options.length) fail("выбор неоднозначен");
+    if (step.zone === "point" && (step.places.length !== options.length || step.places.some(pos =>
+      pos.length !== 2 || pos.some(v => !Number.isFinite(v) || v <= 0 || v >= 100)))) fail("мишень вне чертежа");
+  }
+}
+
 console.log(
   "Курсов: " + C.courses.length +
   " | уроков: " + lessons +
@@ -294,6 +340,8 @@ console.log(
   " | слов в словаре: " + vocab.length +
   " | компаньонов: " + (HR ? HR.chars.length : 0) +
   " | тренажёров: " + Object.keys(SIMS).length +
+  " | практикумов в интерфейсе: " + labs.length +
+  " | действий в практикумах: " + labs.reduce((n, l) => n + l.steps.length, 0) +
   " | траекторий: " + (C.paths || []).length +
   " | кейсов: " + (C.cases || []).length
 );

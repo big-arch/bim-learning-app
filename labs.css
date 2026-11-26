@@ -1,0 +1,83 @@
+/* Рабочее место урока, цвета чертежа независимы от темы страницы. */
+.lab-run,.lab-library { min-width:0 }
+.lab-run { --ink:#276d9b; border:1px solid var(--border); border-radius:16px; padding:clamp(12px,2.4vw,24px); background:var(--surface); box-shadow:var(--shadow-soft); color:var(--text); }
+.lu-task,.lu-title,.lu-actions,.lu-tabs,.lu-ribbon,.lu-pane-name,.lu-inputrow,.lab-tile,.lab-shortcut { display:flex; align-items:center }
+.lu-task { justify-content:space-between; gap:14px; margin-bottom:12px }
+.lu-task small,.lab-tile small,.lu-related>label,.lab-total { color:var(--muted); font-size:13px }
+.lu-task h3 { margin:3px 0 0; font-size:clamp(16px,2.6vw,21px); line-height:1.3 }
+.lu-task h3:focus:not(:focus-visible){outline:none}
+.lu-count { flex:none; font-size:13px; font-variant-numeric:tabular-nums; padding:5px 10px; border:1px solid var(--border); border-radius:20px }
+.lu-meter { height:3px;background:var(--border);margin-bottom:16px;overflow:hidden }
+.lu-meter i { display:block;height:100%;background:var(--ink);transition:width .22s ease }
+.lu-shell { --line:#c1cdd3; color:#243342; background:#e9eef0; overflow:hidden; border:1px solid #b9c7cf; border-radius:9px; font-size:13px; line-height:1.35; color-scheme:light }
+.lu-title { background:#233442;color:#f1f6f8;gap:9px;padding:7px 11px;min-width:0 }
+.lu-title>span:last-child { margin-left:auto; color:#d1dbe0; font-size:11px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.lab-brand { display:inline-grid;place-items:center;flex:none;min-width:32px;height:32px;padding:0 4px;border-radius:7px;font-weight:750;color:white;background:var(--ink);font-size:15px;letter-spacing:-.04em }
+.lu-title .lab-brand { min-width:24px;height:24px;font-size:13px;border-radius:4px }
+.lu-tabs,.lu-ribbon { flex-wrap:wrap;gap:3px;padding:3px 7px;border-bottom:1px solid var(--line) }
+.lu-tabs {background:#dce4e8}.lu-ribbon {background:#f1f4f5;min-height:39px}
+.lab-run button,.lab-run input,.lab-run select,.lab-library input,.lab-library select,.lu-related select { font:inherit }
+.lu-shell button { border:1px solid transparent;background:transparent;color:inherit;cursor:pointer;line-height:1.25 }
+.lu-shell button:hover,.lu-shell button.lu-selected,.lu-shell select:hover { background:#d6e8ef;border-color:#99b8cb }
+.lab-run :is(button,input,select,a,summary):focus-visible,.lab-library :is(a,input,select):focus-visible {outline:3px solid #ec9b37;outline-offset:1px;position:relative;z-index:1}
+.lu-drawing .lu-pin:focus-visible {position:absolute;outline-offset:3px}
+.lu-tab,.lu-tool,.lu-tree,.lu-dialog { padding:7px 9px;border-radius:4px;min-height:33px }
+.lu-tool,.lu-tree,.lu-pane-name { display:inline-flex;align-items:center;gap:5px }
+.lu-shell :is(.lu-tool,.lu-tree,.lu-pane-name) svg {width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.lu-tool svg {color:var(--ink)}
+.lu-work {display:grid;grid-template-columns:minmax(114px,22%) minmax(0,1fr);min-width:0}
+.lu-browser {background:#f1f4f5;border-right:1px solid var(--line);padding-bottom:4px;min-width:0}
+.lu-pane-name {font-size:11px;font-weight:700;color:#374f61;padding:7px 9px;min-width:0}
+.lu-browser .lu-pane-name {display:flex;border-bottom:1px solid var(--line);margin-bottom:4px}
+.lu-tree { display:flex;text-align:left;width:100%;padding:6px 8px;overflow-wrap:anywhere }
+.lu-tree svg {color:#738c98}
+.lu-viewport {min-width:0;display:grid;align-content:center;--paper:#f1f4f0;--grid:rgba(58,86,94,.075);--drawing:#4c6470;--heavy:#536471;--fill:#dce6e3;--text:#405561;--dimension:#8295a1;--accent:#08786d;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:18px 18px}
+[data-family=cad] .lu-viewport,[data-family=graph] .lu-viewport {--paper:#223142;--grid:#ffffff0c;--drawing:#bfdae4;--heavy:#d6e7ec;--fill:#354a59;--text:#d8e9f1;--dimension:#849eb3;--accent:#63e8c1}
+[data-family=navis] .lu-viewport,[data-family=steel] .lu-viewport,[data-family=mech] .lu-viewport {--paper:#e1e9ec;--grid:#64859612}
+[data-family=files] .lu-work {grid-template-columns:minmax(120px,26%) minmax(0,1fr)}
+[data-family=graph] .lu-browser {background:#e5e3ee}
+.lu-drawing {position:relative;width:100%;max-width:690px;aspect-ratio:480/268;margin:auto}
+.ls-svg {display:block;width:100%;height:100%;font:12px system-ui,sans-serif}
+.ls-line,.ls-heavy,.ls-change,.ls-dim,.ls-furniture,.ls-cadline,.ls-cut,.ls-newwall,.ls-original,.ls-contour,.ls-gridline {fill:none;stroke:var(--drawing);stroke-width:1.7;stroke-linejoin:round}
+.ls-heavy {stroke:var(--heavy);stroke-width:5}.ls-change,.ls-newwall {stroke:var(--accent);stroke-width:3}.ls-newwall{stroke-width:7}
+.ls-original {stroke:#bf6155;stroke-width:2.5;stroke-dasharray:4 2}.ls-cut{stroke:var(--paper);stroke-width:8}
+.ls-dim,.ls-gridline {stroke:var(--dimension);stroke-width:1}.ls-dim{stroke-dasharray:5 3}.ls-gridline{opacity:.5}
+.ls-small,.ls-label,.ls-accent-text,.ls-white {fill:var(--text);stroke:none;font-size:12px;font-weight:550}.ls-small{font-size:10px}.ls-accent-text{fill:var(--accent);font-weight:700}.ls-white{fill:#fff}
+.ls-room,.ls-fill,.ls-node {fill:var(--fill);stroke:var(--drawing);stroke-width:1.5}.ls-furniture{stroke:#9daea8;stroke-width:1.2}.ls-cadline{stroke:var(--drawing);stroke-width:2.6}
+.ls-dot {fill:var(--accent);stroke:var(--paper);stroke-width:1.5}.ls-paper{fill:#f8faf9;stroke:#788c98;stroke-width:1.2}.ls-header{fill:#425d70}
+.ls-duct,.ls-hit,.ls-beam,.ls-frame,.ls-slab {stroke:#466171;stroke-width:1;stroke-linejoin:round}.ls-duct{fill:#54b4af}.ls-hit{fill:#f4c25e}.ls-beam{fill:#e9b77a}.ls-frame{fill:#8398a3}.ls-slab{fill:#c3d1d4}.ls-side{filter:brightness(.84)}.ls-side2{filter:brightness(.92)}
+.ls-conflict{fill:#ed6b5429;stroke:#b83e2b;stroke-width:3}.ls-plane{fill:#34b3c036;stroke:#20808c;stroke-dasharray:6 3}
+.ls-mesh{fill:#4f966f1a;stroke:#5b9171;stroke-width:1.5}.ls-contour{stroke:#92ad94;stroke-width:1.6}.ls-land{fill:#abc6af}
+.lu-shell .lu-pin {position:absolute;transform:translate(-50%,-50%);height:28px;width:28px;padding:0;border-radius:50%;border:2px solid white;background:#284c68;color:white;font-weight:750;box-shadow:0 1px 7px #162b3b70}
+.lu-shell .lu-pin:hover {background:#477696}
+.lu-key {display:flex;justify-content:center;flex-wrap:wrap;gap:3px;padding:2px 5px 5px;color:var(--text)}
+.lu-key button {padding:5px;font-size:12px}.lu-key b {background:#345b73;color:#fff;border-radius:3px;margin-right:4px;padding:1px 4px}
+.lu-dock {display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:7px 9px;background:#f7f9fa;min-height:51px}
+.lu-number,.lu-inputrow,.lu-options {display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap}.lu-field,.lu-pair {display:grid;gap:3px}
+.lu-field {color:#435462;font-weight:600;font-size:12px}.lu-field select,.lu-inputrow input {min-width:0;max-width:100%;border-radius:4px;border:1px solid #91a4af;padding:6px 8px;background:white;color:#223747;font-size:14px}
+.lu-inputrow {align-items:center}.lu-inputrow input{width:90px}.lu-pair{border-left:1px solid var(--line);padding:0 10px}.lu-pair small{color:#536875}
+.lu-shell .lu-hint {outline:3px solid #e19a28;outline-offset:-2px;background:#fff1bf;color:#182b35}
+.lu-actions {gap:8px;flex-wrap:wrap}.lu-actions button,.lu-actions a,.lu-number .lu-primary {background:var(--surface-2);border:1px solid var(--border);border-radius:7px;padding:7px 11px;color:var(--text);cursor:pointer;font-size:13px;font-weight:600}
+.lu-actions a.lu-primary,.lu-number .lu-primary {background:#285772;color:white}
+.lu-feedback {font-size:14px;line-height:1.45;color:var(--muted);padding:10px 0}.lu-feedback:empty{padding:5px}.lu-feedback.lu-error {color:#91401c}html[data-theme=dark] .lu-feedback.lu-error{color:#ffb58b}
+.lu-result {margin-top:14px;border-left:3px solid #168260;padding:4px 10px}.lu-result p,.block .lu-result p {font-size:14px;margin:2px 0}
+.lu-brief {margin:8px 0 12px}.lu-brief h3{margin:2px 0;font-size:17px}.lu-brief a{font-size:13px;color:var(--accent);text-decoration:underline}
+.lu-inspector-tabs {display:flex;gap:2px;border-block:1px solid var(--line);padding:3px 8px 0;background:#e4eaed}.lu-inspector-tabs span{padding:3px 8px;color:#566775}.lu-inspector-tabs .lu-current{background:white;border-radius:4px 4px 0 0;color:#154b45;font-weight:700}
+.lu-command {padding:6px 10px;color:#dcebf3;background:#263849;display:flex;gap:7px;align-items:center;font-size:12px}
+.lu-command input {width:110px;color:white;background:#172a3b;border:1px solid #7893a5;padding:4px;margin-left:5px}.lu-command button{border:1px solid #718b9c;color:inherit;border-radius:4px;padding:4px}
+.lu-log {font-size:13px;margin-top:12px;color:var(--muted)}.lu-log summary,.lu-related select {cursor:pointer}.lu-log ol{padding-left:22px}.lu-log li{margin:6px 0}.lu-log b{color:var(--text)}.lu-log span{display:block}
+.lu-experiment {display:block;margin:10px 0;padding:10px;background:var(--surface-2);font-size:13px}.lu-experiment output{font-weight:700}.lu-experiment input{display:block;width:100%;accent-color:var(--ink)}
+.lu-related>label {display:block;margin:4px 0 10px}.lu-related select,.lab-filters select,.lab-filters input {max-width:100%;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:8px}
+.lab-library h1{font-size:clamp(23px,4vw,34px);margin:0 0 16px}.lab-filters {display:flex;flex-wrap:wrap;gap:10px}.lab-filters label {display:grid;gap:4px;flex:1 1 180px;font-size:13px}.lab-filters label:last-child{flex-grow:2}
+.lab-shelf {margin:20px 0}.lab-shelf h2{font-size:18px;margin:0 0 8px}.lab-shelf>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px}
+.lab-tile,.lab-shortcut {border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:12px;gap:11px}.lab-tile:hover,.lab-shortcut:hover{border-color:var(--accent)}.lab-tile span:not(.lab-brand),.lab-shortcut span{display:grid;gap:2px}.lab-tile b,.lab-shortcut b {font-size:14px}.lab-tile i,.lab-shortcut i{margin-left:auto;font-style:normal;color:var(--muted);font-size:20px}
+.lab-shortcut {margin:12px 0 18px}.lab-shortcut small{color:var(--muted)}
+@media(max-width:620px) {
+  .lab-run {padding:10px;border-radius:12px}.lu-task{gap:6px}.lu-task h3{font-size:16px}
+  .lu-work,[data-family=files] .lu-work {grid-template-columns:minmax(0,1fr)}
+  .lu-browser {display:flex;align-items:center;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line);padding:2px 4px;gap:2px}
+  .lu-browser .lu-pane-name{border:0;margin:0}.lu-tree{width:auto;max-width:100%;font-size:12px}
+  .lu-tool,.lu-tab,.lu-dialog{font-size:12px;padding:5px 7px}.lu-title>span:last-child{max-width:40%}.lu-dock .lu-pane-name{padding:2px}.lu-dock{gap:5px}
+  .lu-dock>*{max-width:100%}.lu-field select{width:100%}.lu-drawing{max-height:none}.lu-actions button,.lu-actions a{padding:9px 10px}
+}
+@media(prefers-reduced-motion:reduce){.lu-meter i{transition:none}}

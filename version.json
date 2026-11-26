@@ -1,7 +1,8 @@
 {
   "app": "BIM Academy",
-  "version": "2026-10-31-v28",
+  "version": "2026-11-26-v29",
   "features": [
+    "in-lesson-software-workspaces",
     "home-dashboard-redesign",
     "course-cover-illustrations",
     "hero-desk-scene-hologram",

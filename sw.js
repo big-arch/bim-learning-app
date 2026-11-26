@@ -1,4 +1,4 @@
-const CACHE_NAME = "bim-academy-v28";
+const CACHE_NAME = "bim-academy-v29";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -24,6 +24,21 @@ const APP_SHELL = [
   "./heroes-pixel.js",
   "./heroes.css",
   "./sims.js",
+  "./labs.css",
+  "./lab-ui.js",
+  "./lab-scenes.js",
+  "./data/lab-sources.js",
+  "./data/lab-kit.js",
+  "./data/labs-design.js",
+  "./data/labs-coordination.js",
+  "./data/labs-project.js",
+  "./data/labs-modeling.js",
+  "./data/labs-delivery.js",
+  "./data/labs-terrain.js",
+  "./data/labs-visual.js",
+  "./data/labs-drawings.js",
+  "./data/labs-team.js",
+  "./data/labs-server.js",
   "./covers.js",
   "./vendor/supabase.js",
   "./data/cases.js",
@@ -54,56 +69,42 @@ const APP_SHELL = [
   "./icons/bim-icon-512.png"
 ];
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL.map((url) => new Request(url, { cache: "reload" }))))
+const shellUrls = new Set(APP_SHELL.map(path => new URL(path, self.registration.scope).href));
+const homeUrl = new URL("index.html", self.registration.scope).href;
 
-  );
-  self.skipWaiting();
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(APP_SHELL.map(url => new Request(url, {cache:"reload"})));
+    await self.skipWaiting();
+  })());
 });
 
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key.startsWith("bim-academy-") && key !== CACHE_NAME).map((key) => caches.delete(key))))
-  );
-  self.clients.claim();
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith("bim-academy-") && key !== CACHE_NAME).map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
 // Сеть в приоритете, кэш — как резерв: приложение обновляется сразу,
 // но продолжает работать без интернета.
-self.addEventListener("fetch", (event) => {
+self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-
-  if (event.request.mode === "navigate") {
-    event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match("./index.html"))
-    );
-    return;
-  }
-
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return response;
-      })
-      .catch(() => caches.match(event.request, { ignoreSearch: APP_SHELL.includes("./" + url.pathname.split(self.registration.scope.replace(self.location.origin, ""))[1]) }).then((cached) => cached || Response.error()))
-  );
+  url.search = "";
+  url.hash = "";
+  if (!shellUrls.has(url.href)) return;
+  const key = url.href === self.registration.scope ? homeUrl : url.href;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    let response;
+    try { response = await fetch(event.request); } catch { /* нет соединения */ }
+    if (response && response.ok) {
+      try { await cache.put(key, response.clone()); } catch { /* ответ доступен при переполненном кэше */ }
+      return response;
+    }
+    return await cache.match(key) || response || Response.error();
+  })());
 });

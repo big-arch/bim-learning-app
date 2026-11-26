@@ -683,6 +683,7 @@
 
     // ---- быстрый доступ ----
     const QA = [
+      ["#/labs", "▣", "Практика в программах", "команды на учебной модели", "#257682"],
       ["#/games", "🎮", "Игры и тренажёры", "пары, блиц, тренажёры", "#7c5cff"],
       ["#/quiz/mistakes/all", "🎯", "Мои ошибки", due ? due + " к повтору" : "всё закрыто", "#ff4f7b"],
       ["#/paths", "🧭", "Траектории", "путь к роли и сертификат", "#ff8a3d"],
@@ -829,11 +830,20 @@
     );
   }
 
+  function labShortcut(courseId) {
+    const count = window.BIM_LABS.labs.filter(lab => !courseId || lab.course === courseId).length;
+    if (!count) return "";
+    return '<a class="lab-shortcut" href="#/labs' + (courseId ? "?course=" + encodeURIComponent(courseId) : "") +
+      '"><span><b>Практика в программах</b><small>' + count + " " + plural(count, "упражнение", "упражнения", "упражнений") +
+      ' в учебном интерфейсе</small></span><i aria-hidden="true">›</i></a>';
+  }
+
   function renderCourses() {
     setTop("Курсы", allLessons.length + " уроков · " + allQuestions.length + " вопросов");
     const tp = totalProgress();
     view.innerHTML =
       '<img class="catalog-art" src="assets/workshop-banner.jpg" alt="Архитектурный макет в инженерной мастерской">' +
+      labShortcut() +
       '<section class="section"><div class="card"><div class="row spread"><div><h3>Общий прогресс</h3><p>' +
       tp.done +
       " из " +
@@ -883,6 +893,7 @@
       " уроков</span><span>" +
       qn +
       " вопросов</span></div></div></section>" +
+      labShortcut(id) +
       (p.pct === 100 ? '<section class="section"><a class="btn primary block" href="#/cert/course/' + id + '">🎓 Курс пройден — получить сертификат</a></section>' : "") +
       '<section class="section"><div class="btn-row">' +
       '<a class="btn primary" href="#/quiz/course/' +
@@ -995,7 +1006,26 @@
 
     view.innerHTML = html;
     mountSims(view);
+    window.BIM_LAB_UI.mountAll(view, function (labId) {
+      if ((state.lessons[labId] || {}).done) return;
+      completeLesson(labId);
+      save();
+      if (labId === id) {
+        const toggle = view.querySelector('[data-act="toggle-done"]');
+        toggle.textContent = "Пройден ✓";
+        toggle.classList.remove("soft");
+        view.querySelector(".lesson-hero .row").insertAdjacentHTML("beforeend", '<span class="chip done">✓ пройден</span>');
+      }
+    });
 
+  }
+
+  function completeLesson(id) {
+    state.lessons[id] = { done: true, at: Date.now() };
+    window.BIM_LEARNING.add(state, deviceId, ["xp"], 12);
+    bumpDay("lessons", 1);
+    toast("Урок пройден. +12 XP");
+    checkQuests();
   }
 
   function renderBlock(b, opts) {
@@ -1007,6 +1037,10 @@
       return at > 0 ? esc(i) + speakBtn(i.slice(0, at)) : esc(i);
     };
     switch (b.type) {
+      case "lab":
+        return '<div data-lab="' + esc(b.lab) + '"></div>';
+      case "labset":
+        return window.BIM_LAB_UI.groupHtml(b.ids);
       case "workshop":
         return '<figure class="workshop-plate"><img src="assets/' + esc(b.course) + '.svg" alt=""><figcaption>Практическая мастерская · ' + b.number + ' / 10</figcaption></figure>';
       case "solution":
@@ -1424,7 +1458,7 @@
       ((courseById[q.courseId] || {}).accent || "#4f7cf7") +
       '"><span class="q-kind">' +
       kind +
-      "</span><h2>" +
+      "</span>" + (q.context ? '<p class="muted small">' + esc(q.context) + '</p>' : "") + "<h2>" +
       esc(q.q) +
       "</h2>" +
       body +
@@ -1463,6 +1497,7 @@
       return sel.slice().sort().join(",") === want;
     }
     if (q.type === "input") {
+      if (q.numeric) return q.answer.some(value => window.BIM_LABS.matchesNumber(text, value));
       const a = norm(text);
       const b = hardNorm(text);
       if (!a) return false;
@@ -4379,7 +4414,7 @@
       '</span><h2>Короткие игры на 1–3 минуты</h2><p>Те же знания, что в уроках, но в формате, который легко повторять каждый день. За каждую игру начисляется XP.</p></div></section>';
 
     html +=
-      '<section class="section"><div class="section-head"><h2>🧩 Найди пару</h2></div>' +
+      labShortcut() + '<section class="section"><div class="section-head"><h2>🧩 Найди пару</h2></div>' +
       '<p class="muted small">Соедините понятие с его значением. Без ошибок засчитывается рекорд по времени.</p>' +
       gameButton("match", "terms", GAME_SRC.terms, mb("terms")) +
       (VOCAB.length ? gameButton("match", "en", GAME_SRC.en, mb("en")) : "") +
@@ -5349,11 +5384,7 @@
         state.lessons[id] = { done: false, at: Date.now() };
         toast("Отметка снята");
       } else {
-        state.lessons[id] = { done: true, at: Date.now() };
-        window.BIM_LEARNING.add(state, deviceId, ["xp"], 12);
-        bumpDay("lessons", 1);
-        toast("Урок пройден. +12 XP");
-        checkQuests();
+        completeLesson(id);
       }
       save();
       renderLesson(id);
@@ -5958,6 +5989,10 @@
         break;
       case "courses":
         renderCourses();
+        break;
+      case "labs":
+        setTop("Практика в программах", "Учебные модели");
+        window.BIM_LAB_UI.catalog(view, params.get("course"));
         break;
       case "course":
         renderCourse(a);
