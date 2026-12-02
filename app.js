@@ -6048,6 +6048,8 @@
       return;
     }
     const [name, a, b, params] = currentRoute();
+    // При перезагрузке прямой ссылки браузер может восстановить позицию поверх указанного фрагмента.
+    if ("scrollRestoration" in history) history.scrollRestoration = name === "lesson" && params.has("video") ? "manual" : "auto";
     closeZoom();
     if (name !== "games" && game) stopGame();
     if (name !== "home") {
