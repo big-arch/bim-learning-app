@@ -1,7 +1,8 @@
 {
   "app": "BIM Academy",
-  "version": "2026-11-26-v29",
+  "version": "2026-12-03-v30",
   "features": [
+    "revit-terra-video-notes",
     "in-lesson-software-workspaces",
     "home-dashboard-redesign",
     "course-cover-illustrations",

@@ -1,4 +1,4 @@
-const CACHE_NAME = "bim-academy-v29";
+const CACHE_NAME = "bim-academy-v30";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -48,6 +48,7 @@ const APP_SHELL = [
   "./data/figures.js",
   "./data/course-bim.js",
   "./data/course-revit.js",
+  "./data/revit-video-notes.js",
   "./data/course-navisworks.js",
   "./data/course-autocad.js",
   "./data/course-civil3d.js",

@@ -16,6 +16,7 @@ const files = [
   "data/figures.js",
   "data/course-bim.js",
   "data/course-revit.js",
+  "data/revit-video-notes.js",
   "data/course-navisworks.js",
   "data/course-autocad.js",
   "data/course-civil3d.js",
@@ -141,6 +142,21 @@ C.videos.forEach((v) => {
   if (v.lesson && !lessonIds.has(v.lesson)) errors.push("видео " + v.id + ": нет урока " + v.lesson);
   if (!v.query) errors.push("видео " + v.id + ": нет поискового запроса");
 });
+
+const videoSeries = C.revitVideoSeries;
+const videoIds = new Set();
+const chapters = new Set();
+const revitLessons = new Set(C.courses.find(c => c.id === "revit").lessons.map(l => l.id));
+for (const note of videoSeries.notes) {
+  if (!/^[\w-]{11}$/.test(note.videoId) || videoIds.has(note.videoId)) errors.push("Некорректный или повторный ID ролика " + note.videoId);
+  if (!note.chapter || chapters.has(note.chapter)) errors.push("Повтор номера разбора " + note.chapter);
+  if (!revitLessons.has(note.lesson)) errors.push("У конспекта нет урока Revit: " + note.lesson);
+  if (!note.title || !note.intro || !note.task || !note.check || !note.moment ||
+      !Array.isArray(note.steps) || !note.steps.length || note.steps.some(step => !step.trim())) errors.push("Неполный разбор " + note.videoId);
+  if (!Number.isInteger(note.duration) || !Number.isInteger(note.seconds) || note.seconds < 0 || note.seconds >= note.duration) errors.push("Неверный таймкод " + note.videoId);
+  videoIds.add(note.videoId);
+  chapters.add(note.chapter);
+}
 
 const terms = C.glossary.map((g) => g.term.toLowerCase());
 C.glossary.forEach((g) => {
@@ -333,6 +349,7 @@ console.log(
   " | вопросов: " + questions +
   " | терминов: " + C.glossary.length +
   " | видео: " + C.videos.length +
+  " | конспектов по видео: " + videoIds.size +
   " | схем: " + figures.size +
   " | источников новостей: " + news.sources.length +
   " | пунктов чек-листов: " + seenItems.size +

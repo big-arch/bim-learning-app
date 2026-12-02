@@ -5,6 +5,8 @@
   const APP_VERSION = document.querySelector('meta[name="app-version"]').content;
   const STORE_KEY = "bim-academy-state-v1";
   const CONTENT = window.BIM_CONTENT || { courses: [], glossary: [], videos: [] };
+  const revitSeries = CONTENT.revitVideoSeries;
+  const seriesRoute = "#/videos?course=revit&series=terra";
   const FIGURES = window.BIM_FIGURES || {};
 
   const view = document.getElementById("view");
@@ -293,6 +295,16 @@
       href: "#/videos?q=" + encodeURIComponent(v.title),
       hay: norm(v.title + " " + v.description + " " + v.query),
       course: v.course
+    });
+  });
+  revitSeries.notes.forEach((note) => {
+    searchIndex.push({
+      kind: "Конспект",
+      title: note.title,
+      sub: revitSeries.title + " · " + note.intro,
+      href: videoNoteHref(note),
+      hay: norm([note.title, revitSeries.title, note.intro, ...note.steps, note.task, note.check].join(" ")),
+      course: "revit"
     });
   });
   allQuestions.forEach((q) => {
@@ -894,6 +906,7 @@
       qn +
       " вопросов</span></div></div></section>" +
       labShortcut(id) +
+      (id === "revit" ? seriesShortcut() : "") +
       (p.pct === 100 ? '<section class="section"><a class="btn primary block" href="#/cert/course/' + id + '">🎓 Курс пройден — получить сертификат</a></section>' : "") +
       '<section class="section"><div class="btn-row">' +
       '<a class="btn primary" href="#/quiz/course/' +
@@ -932,6 +945,8 @@
     const prev = list[lesson.index - 1];
     const next = list[lesson.index + 1];
     const qn = (lesson.questions || []).length;
+    const notes = revitSeries.notes.filter(note => note.lesson === id);
+    const selectedVideo = currentRoute()[3].get("video");
 
     let html = '<div class="lesson-page" style="--accent:' + course.accent + '">';
     html +=
@@ -948,6 +963,7 @@
       esc(lesson.title) +
       "</h1>" +
       (lesson.goal ? '<div class="goal"><b>Цель урока: </b>' + esc(lesson.goal) + "</div>" : "") +
+      (notes.length ? '<a class="note-jump" data-act="read-video-note" href="' + videoNoteHref(notes[0]) + '">К конспектам по видео (' + notes.length + ') ↓</a>' : "") +
       "</section>";
 
     if (lesson.source) html += '<p class="muted"><a href="' + esc(lesson.source.url) + '" target="_blank" rel="noopener">' + esc(lesson.source.title) + '</a> · проверено ' + esc(lesson.source.checked) + '</p>';
@@ -958,6 +974,14 @@
       html += '<section class="block">' + renderBlock(b, { en: isEn }) + "</section>";
       if (bi === mid - 1) html += inlineCheckHtml(lesson);
     });
+
+    if (notes.length) {
+      const openNote = notes.find(note => note.videoId === selectedVideo) || notes[0];
+      html += '<section class="section video-notes"><div class="section-head"><h2>Конспекты по видео</h2></div>' +
+        '<p class="muted small">По русским автосубтитрам канала ' + esc(revitSeries.author) + '. ' +
+        '<a class="note-link" href="' + seriesRoute + '">Весь курс</a></p>' +
+        notes.map(note => videoNoteHtml(note, note === openNote)).join("") + '</section>';
+    }
 
     if (lesson.terms && lesson.terms.length) {
       html +=
@@ -1704,7 +1728,53 @@
 
   /* ================= видео ================= */
 
+  function videoNoteHref(note) {
+    return "#/lesson/" + note.lesson + "?video=" + note.videoId;
+  }
+
+  function videoTime(seconds) {
+    return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+  }
+
+  function revealVideoNote(target) {
+    target.open = true;
+    target.querySelector("summary").focus({preventScroll: true});
+    target.scrollIntoView({block: "start"});
+  }
+
+  function seriesShortcut() {
+    return '<section class="section">' + actionTile(seriesRoute, "▶", revitSeries.title,
+      revitSeries.notes.length + ' текстовых разборов с заданиями и фрагментами видео') + '</section>';
+  }
+
+  function videoNoteHtml(note, open) {
+    const url = "https://www.youtube.com/watch?v=" + note.videoId;
+    return '<details class="lesson-video-note" id="video-note-' + esc(note.videoId) + '"' + (open ? ' open' : '') + '>' +
+      '<summary><span class="video-chapter">' + esc(note.chapter) + '</span> ' + esc(note.title) + '</summary>' +
+      '<div class="video-note-body"><p>' + esc(note.intro) + '</p><ol class="steps">' +
+      note.steps.map(step => '<li>' + esc(step) + '</li>').join("") + '</ol>' +
+      '<p><b>Попробуйте в Revit.</b> ' + esc(note.task) + '</p>' +
+      '<details class="note-answer"><summary>Сверить результат</summary><p>' + esc(note.check) + '</p></details>' +
+      '<div class="note-video-links"><a class="note-link" href="' + url + '&amp;t=' + note.seconds +
+      's" target="_blank" rel="noopener">' + videoTime(note.seconds) + ' · ' + esc(note.moment) + '</a>' +
+      '<a class="note-link" href="' + url + '" target="_blank" rel="noopener">Видео целиком · ' +
+      videoTime(note.duration) + '</a></div></div></details>';
+  }
+
+  function renderVideoSeries() {
+    setTop(revitSeries.title, "Текстовые разборы по урокам");
+    view.innerHTML = '<section class="section"><div class="section-head"><h1>' + esc(revitSeries.title) +
+      '</h1></div><p>' + revitSeries.notes.length + ' конспектов по видео канала ' + esc(revitSeries.author) +
+      '. Каждый открывается внутри урока BIM Academy.</p>' +
+      '<p class="small"><a class="note-link" target="_blank" rel="noopener" href="https://www.youtube.com/playlist?list=' +
+      esc(revitSeries.playlistId) + '">Исходный плейлист на YouTube</a></p><ol class="video-series-list">' +
+      revitSeries.notes.map(note => '<li><a href="' + videoNoteHref(note) + '"><span class="video-chapter">' +
+        esc(note.chapter) + '</span><span>' + esc(note.title) + '</span><small>' + videoTime(note.duration) +
+        '</small></a></li>').join("") + '</ol></section>';
+  }
+
   function renderVideos(params) {
+    if (params.get("series") === "terra") return renderVideoSeries();
     setTop("Видеоуроки", "подборки и свои ссылки");
     const active = params.get("course") || "all";
     const query = norm(params.get("q") || "");
@@ -1730,8 +1800,7 @@
         .join("") +
       "</div>";
 
-    html +=
-      '<section class="section"><div class="note tip"><b>Как это работает</b><p>«Смотреть» открывает YouTube с подборкой уроков по теме — такие ссылки не устаревают. Свои видео можно сохранить в конце страницы.</p></div></section>';
+    if (!query && (active === "all" || active === "revit")) html += seriesShortcut();
 
     if (state.myVideos.length) {
       html += '<section class="section"><div class="section-head"><h2>Мои видео</h2></div>';
@@ -5306,6 +5375,14 @@
     const el = e.target.closest("[data-act]");
     if (!el) return;
     const act = el.dataset.act;
+    if (act === "read-video-note" && el.hash === location.hash && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+      const target = view.querySelector(".lesson-video-note");
+      if (target) {
+        e.preventDefault();
+        revealVideoNote(target);
+      }
+      return;
+    }
 
     if (act === "undo-import") {
       try {
@@ -6080,7 +6157,12 @@
     if (name === "lesson") {
       try { offset = Number(localStorage.getItem("reading/" + a)) || 0; } catch {}
     }
-    window.scrollTo(0, offset);
+    const target = name === "lesson" && params.has("video") && document.getElementById("video-note-" + params.get("video"));
+    if (target) {
+      revealVideoNote(target);
+    } else {
+      window.scrollTo(0, offset);
+    }
   }
 
   window.addEventListener("scroll", () => {
