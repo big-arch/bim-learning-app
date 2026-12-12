@@ -1,7 +1,8 @@
 {
   "app": "BIM Academy",
-  "version": "2026-12-12-v31",
+  "version": "2026-12-12-v32",
   "features": [
+    "interactive-office-character-rigs",
     "interactive-building-and-engineering-lessons",
     "duct-opening-workshop",
     "revit-terra-video-notes",

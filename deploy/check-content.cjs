@@ -283,7 +283,7 @@ else {
 }
 
 // Компаньоны: оба стиля должны рисовать каждого героя во всех состояниях.
-["heroes.js", "heroes-pixel.js", "heroes.css"].forEach((f) => {
+["heroes.js", "heroes-pixel.js", "heroes.css", "stage.js", "stage.css", "studio-office.css"].forEach((f) => {
   if (!fs.existsSync(path.join(root, f))) return errors.push("нет файла " + f);
   if (!html.includes(f)) errors.push(f + " не подключён в index.html");
   if (!sw.includes("./" + f)) errors.push(f + " не добавлен в APP_SHELL в sw.js");
@@ -293,12 +293,25 @@ require(path.join(root, "heroes-pixel.js"));
 const HR = global.window.BIM_HEROES;
 const HPX = global.window.BIM_HEROES_PX;
 if (HR && HPX) {
+  const svgIds = new Set();
   HR.chars.forEach((c) => {
     if (!c.phrases || c.phrases.length < 3) errors.push("компаньон " + c.id + ": мало фраз");
     HR.states.forEach((st) => {
       [0, 6].forEach((lvl) => {
         try {
-          if (!/<svg/.test(HR.svg(c.id, st.id, lvl))) errors.push("компаньон " + c.id + "/" + st.id + ": пустой вектор");
+          const svg = HR.svg(c.id, st.id, lvl);
+          const parts = new Set([...svg.matchAll(/class="([^"]+)"/g)].flatMap(m => m[1].split(" ")));
+          for (const part of ["hero-svg", "st-" + st.id, "eye-lid", "voice", "limb-l", "limb-r", "step-l", "step-r", "posture"]) {
+            if (!parts.has(part)) errors.push(c.id + "/" + st.id + ": нет подвижной части " + part);
+          }
+          const ids = new Set([...svg.matchAll(/ id="([^"]+)"/g)].map(m => m[1]));
+          for (const id of ids) {
+            if (svgIds.has(id)) errors.push("повтор идентификатора в SVG " + id);
+            svgIds.add(id);
+          }
+          for (const [,ref] of svg.matchAll(/url\(#([^)]+)\)/g)) {
+            if (!ids.has(ref)) errors.push(c.id + ": не найден градиент " + ref);
+          }
           if (!/<rect/.test(HPX.svg(c.id, st.id, lvl))) errors.push("компаньон " + c.id + "/" + st.id + ": пустой пиксель-арт");
         } catch (e) {
           errors.push("компаньон " + c.id + "/" + st.id + ": " + e.message);

@@ -632,8 +632,9 @@
         <div class="studio-rank-line"><b>${esc(current.cur.title)}</b><span>${state.xp}${current.next ? " / " + current.next.min : ""} XP</span></div>
         <div class="progress"><i style="width:${pct}%"></i></div>
         <a href="#/ranks">Все уровни ${arrowIcon}</a>
+        <div class="crew-controls"></div>
       </div>
-      <div class="nh-scene"><div class="nh-scene-bg">${covers.scene()}</div>${heroStageHtml("desk")}<div class="nh-desk">${covers.desk()}</div></div>
+      <div class="nh-scene is-paused"><div class="nh-scene-bg">${covers.scene()}</div>${state.settings.hero === "off" ? "" : '<div class="hero-stage" id="heroStage"></div>'}<div class="nh-desk">${covers.desk()}</div></div>
     </section>`;
   }
 
@@ -783,7 +784,7 @@
     view.innerHTML = introHtml(cont) + '<div class="studio-content">' + studioPrograms() + newTasks() +
       '<div class="nh">' + html + planCard() + '</div></div>';
     mountModel();
-    startHero();
+    startStage();
   }
 
   function fmtMinutes(m) {
@@ -3792,11 +3793,6 @@
   // цели дня и последнего теста, а фразы всплывают иногда и по нажатию.
   const HEROES = window.BIM_HEROES || null;
   const HEROES_PX = window.BIM_HEROES_PX || null;
-  let heroTimer = null;
-  let heroBubbleTimer = null;
-  let heroPhraseIdx = 0;
-  let heroGreeted = false;
-
   function heroChar(id) {
     return HEROES ? HEROES.chars.filter((c) => c.id === id)[0] : null;
   }
@@ -3833,62 +3829,6 @@
     else if (ctx.hour < 10) list.push("Доброе утро! Пара вопросов к кофе?");
     if (streakNow() >= 2) list.push("Серия " + streakNow() + " " + plural(streakNow(), "день", "дня", "дней") + " подряд — не прерывай!");
     return list.concat(ch.phrases);
-  }
-
-  function heroHtml() {
-    if (!HEROES || state.settings.hero === "off" || !heroChar(state.settings.hero)) return "";
-    return (
-      '<div class="companion" id="companion" data-act="hero-tap" role="button" tabindex="0" aria-label="Компаньон: нажмите, чтобы он что-то сказал">' +
-      '<div class="companion-art" id="companionArt"></div>' +
-      '<div class="companion-bubble" id="companionBubble" aria-live="polite"></div></div>'
-    );
-  }
-
-  function heroDraw() {
-    const art = document.getElementById("companionArt");
-    if (!art) return;
-    const ctx = heroContext();
-    const st = HEROES.pickState(ctx);
-    // Праздник показывается один раз в день — сразу после выполнения цели.
-    if (st === "celebrate") {
-      state.companion.celebratedDay = todayKey();
-      save();
-    }
-    art.innerHTML = heroDrawSvg(state.settings.hero, st, heroLevel());
-  }
-
-  function heroSay(text) {
-    const b = document.getElementById("companionBubble");
-    if (!b) return;
-    if (!text) {
-      const ch = heroChar(state.settings.hero);
-      const list = heroPhrases(heroContext(), ch);
-      text = list[heroPhraseIdx % list.length];
-      heroPhraseIdx++;
-    }
-    b.textContent = text;
-    b.classList.add("show");
-    clearTimeout(heroBubbleTimer);
-    heroBubbleTimer = setTimeout(() => b.classList.remove("show"), 4200);
-  }
-
-  function startHero() {
-    clearInterval(heroTimer);
-    startStage();
-    if (!document.getElementById("companion")) return;
-    heroPhraseIdx = 0;
-    heroDraw();
-    if (!heroGreeted) {
-      heroGreeted = true;
-      setTimeout(() => heroSay(), 1400);
-    }
-    let tick = 0;
-    heroTimer = setInterval(() => {
-      if (!document.getElementById("companion")) return clearInterval(heroTimer);
-      tick++;
-      heroDraw();
-      if (tick % 2 === 0 && Math.random() < 0.6) heroSay();
-    }, 24000);
   }
 
   function heroSettingsHtml() {
@@ -3938,7 +3878,7 @@
         )
         .join("") +
       "</div>" +
-      '<p class="muted small mt">Героев на главной на компьютере — они ходят, разговаривают и связываются друг с другом:</p>' +
+      '<p class="muted small mt">Сколько героев показать на главной? Нажмите на персонажа или голограмму, чтобы увидеть реакцию.</p>' +
       '<div class="segmented mt">' +
       [1, 2, 3]
         .map((n) => '<button data-act="hero-count" data-n="' + n + '" class="' + ((state.settings.heroCount || 3) === n ? "on" : "") + '">' + n + "</button>")
@@ -4002,263 +3942,32 @@
     ["Опять ошибка в тесте…", "Ошибки — это тоже прогресс. Повторим!"],
     ["Как по-английски «рабочий набор»?", "Workset. Легко!"]
   ];
-  let ACTOR_W = 92;
-  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-  function resumeStage() {
-    if (!stage) return;
-    cancelAnimationFrame(stage.raf);
-    if (motionPreference.matches || document.hidden) return;
-    stage.last = performance.now();
-    stage.raf = requestAnimationFrame(stageTick);
-  }
-  document.addEventListener("visibilitychange", resumeStage);
-  motionPreference.addEventListener("change", resumeStage);
-  let stage = null;
-
-  function heroStageHtml(mode) {
-    if (!HEROES || state.settings.hero === "off") return "";
-    return '<div class="hero-stage" id="heroStage"' + (mode ? ' data-mode="' + mode + '"' : "") + "></div>";
-  }
-
-  function stageWidth() {
-    return Math.max(ACTOR_W, stage.el.clientWidth - ACTOR_W);
-  }
-
-  function setActorState(a, st) {
-    if (a.st === st) return;
-    a.st = st;
-    a.art.innerHTML = heroDrawSvg(a.id, st, a.main ? heroLevel() : 0);
-  }
-
-  function actorSay(a, text, ms) {
-    const W = stageWidth();
-    a.bubble.textContent = text;
-    a.bubble.classList.toggle("edge-l", a.x < 70);
-    a.bubble.classList.toggle("edge-r", a.x > W - 70);
-    a.bubble.classList.add("show");
-    clearTimeout(a.bt);
-    a.bt = setTimeout(() => a.bubble.classList.remove("show"), ms || 3200);
-  }
-
+  let disposeStage;
   function stopStage() {
-    if (!stage) return;
-    cancelAnimationFrame(stage.raf);
-    stage.actors.forEach((a) => clearTimeout(a.bt));
-    clearTimeout(stage.talkTimer);
-    stage = null;
+    if (disposeStage) disposeStage();
+    disposeStage = null;
   }
 
   function startStage() {
     stopStage();
-    const el = document.getElementById("heroStage");
-    if (!el || !HEROES || !window.matchMedia) return false;
-    const desk = el.dataset.mode === "desk";
-    const wide = matchMedia("(min-width: 1024px)").matches;
-    if (!desk && !wide) return false;
-    // «за столом»: главный герой работает за столом, остальные заходят к нему поговорить
-    const count = desk && !matchMedia("(min-width: 700px)").matches ? 1 : Math.max(1, Math.min(3, state.settings.heroCount || 3));
-    const ids = [state.settings.hero]
-      .concat(shuffle(HEROES.chars.map((c) => c.id).filter((id) => id !== state.settings.hero)))
-      .slice(0, count);
+    const host = view.querySelector(".nh-scene");
+    if (!host?.querySelector(".hero-stage")) return;
     const ctx = heroContext();
     const base = HEROES.pickState(ctx);
     if (base === "celebrate") {
       state.companion.celebratedDay = todayKey();
       save();
     }
-    el.innerHTML =
-      '<svg class="stage-link" id="stageLink" aria-hidden="true"></svg>' +
-      ids
-        .map(
-          (id, i) =>
-            '<div class="actor" data-act="stage-tap" data-i="' +
-            i +
-            '" role="button" tabindex="0" aria-label="' +
-            esc((heroChar(id) || {}).name || "Герой") +
-            '"><div class="actor-bubble" aria-live="polite"></div><div class="actor-art"></div></div>'
-        )
-        .join("");
-    ACTOR_W = (el.querySelector(".actor") || {}).offsetWidth || 92;
-    stage = { el: el, desk: desk, actors: [], last: performance.now(), talkIn: 4 + Math.random() * 3, talk: null, sleeping: base === "sleep", base: base, raf: 0 };
-    const W = stageWidth();
-    const deskX = deskSpot();
-    const vMax = visitorMax();
-    stage.actors = ids.map((id, i) => {
-      const node = el.querySelector('.actor[data-i="' + i + '"]');
-      return {
-        id: id,
-        i: i,
-        main: i === 0,
-        node: node,
-        art: node.querySelector(".actor-art"),
-        bubble: node.querySelector(".actor-bubble"),
-        x: desk ? (i === 0 ? deskX : (vMax * (i - 1)) / Math.max(1, count - 2)) : count === 1 ? W / 2 : (W * i) / (count - 1),
-        dir: desk ? 1 : i === count - 1 && count > 1 ? -1 : 1,
-        target: null,
-        wait: 1.5 + Math.random() * 3,
-        st: ""
-      };
+    disposeStage = window.BIM_STAGE.mount(host, {
+      id: state.settings.hero,
+      count: state.settings.heroCount,
+      level: heroLevel(),
+      pixel: state.settings.heroStyle === "px",
+      draw: heroDrawSvg,
+      base,
+      talks: shuffle(STAGE_TALKS.slice()),
+      lines: () => heroPhrases(heroContext(), heroChar(state.settings.hero) || HEROES.chars[0])
     });
-    stage.actors.forEach((a) => {
-      setActorState(a, a.main ? base : stage.sleeping ? "sleep" : base === "celebrate" ? "celebrate" : "idle");
-      a.node.style.transform = "translateX(" + a.x + "px)";
-      a.node.classList.toggle("flip", a.dir < 0);
-    });
-    // главный герой здоровается
-    setTimeout(() => {
-      if (stage && stage.actors[0]) {
-        const ch = heroChar(stage.actors[0].id);
-        actorSay(stage.actors[0], heroPhrases(heroContext(), ch)[0], 4200);
-      }
-    }, 900);
-    resumeStage();
-    return true;
-  }
-
-  // место главного героя за столом и зона, где гуляют гости
-  function deskSpot() {
-    return Math.max(0, Math.min(stageWidth(), stage.el.clientWidth * 0.66 - ACTOR_W / 2));
-  }
-  function visitorMax() {
-    return Math.max(0, Math.min(deskSpot() - 120, stage.el.clientWidth * 0.42 - ACTOR_W));
-  }
-
-  function idleActivity() {
-    const h = new Date().getHours();
-    const pool = ["work", "work", "read", "game", "idle"];
-    if (h < 11) pool.push("coffee", "coffee");
-    return pool[Math.floor(Math.random() * pool.length)];
-  }
-
-  function startTalk() {
-    const free = stage.actors.filter((a) => !a.talking);
-    if (free.length < 2) return;
-    const lines0 = STAGE_TALKS[Math.floor(Math.random() * STAGE_TALKS.length)];
-    if (stage.desk) {
-      const main = stage.actors[0];
-      const guest = shuffle(free.filter((a) => !a.main))[0];
-      if (!guest || main.talking) return;
-      stage.talk = { a: guest, b: main, lines: lines0, phase: "approach" };
-      guest.target = Math.max(0, main.x - ACTOR_W * 1.1);
-      guest.talking = main.talking = true;
-      setActorState(guest, "idle");
-      setActorState(main, "idle");
-      return;
-    }
-    const pair = shuffle(free).slice(0, 2).sort((p, q) => p.x - q.x);
-    const W = stageWidth();
-    const mid = Math.max(60, Math.min(W - 60, (pair[0].x + pair[1].x) / 2));
-    stage.talk = { a: pair[0], b: pair[1], lines: lines0, phase: "approach" };
-    pair[0].target = Math.max(0, mid - 58);
-    pair[1].target = Math.min(W, mid + 58);
-    pair.forEach((a) => {
-      a.talking = true;
-      setActorState(a, "idle");
-    });
-  }
-
-  function drawLink(on) {
-    const svg = document.getElementById("stageLink");
-    if (!svg) return;
-    if (!on || !stage.talk) {
-      svg.classList.remove("on");
-      return;
-    }
-    const a = stage.talk.a;
-    const b = stage.talk.b;
-    const ax = a.x + ACTOR_W / 2;
-    const bx = b.x + ACTOR_W / 2;
-    const y = stage.el.clientHeight - 52;
-    const d = "M" + ax + " " + y + " Q " + (ax + bx) / 2 + " " + (y - 30) + " " + bx + " " + y;
-    const back = "M" + bx + " " + y + " Q " + (ax + bx) / 2 + " " + (y - 30) + " " + ax + " " + y;
-    svg.innerHTML =
-      '<path class="sl-path" d="' + d + '"/>' +
-      '<circle class="sl-dot" r="4"><animateMotion dur="1.4s" repeatCount="indefinite" path="' + d + '"/></circle>' +
-      '<circle class="sl-dot sl-dot2" r="3"><animateMotion dur="1.4s" repeatCount="indefinite" path="' + back + '"/></circle>';
-    svg.classList.add("on");
-  }
-
-  function stageTick(now) {
-    if (!stage) return;
-    if (!document.body.contains(stage.el)) return stopStage();
-    const dt = Math.min(0.1, (now - stage.last) / 1000);
-    stage.last = now;
-    const W = stageWidth();
-    stage.actors.forEach((a) => {
-      if (a.target !== null) {
-        const dx = a.target - a.x;
-        const step = 46 * dt;
-        if (Math.abs(dx) <= step + 0.5) {
-          a.x = a.target;
-          a.target = null;
-          a.node.classList.remove("walking");
-        } else {
-          a.x += Math.sign(dx) * step;
-          a.dir = Math.sign(dx);
-          a.node.classList.add("walking");
-        }
-      } else if (!a.talking && !stage.sleeping && stage.base !== "celebrate") {
-        a.wait -= dt;
-        if (a.wait <= 0) {
-          if (Math.random() < 0.55 && !(stage.desk && a.main)) {
-            setActorState(a, "idle");
-            a.target = Math.random() * (stage.desk ? visitorMax() : W);
-            a.wait = 1 + Math.random() * 2;
-          } else {
-            setActorState(a, a.main && stage.base === "cheer" ? "cheer" : idleActivity());
-            a.wait = 4 + Math.random() * 4;
-          }
-        }
-      }
-      if (stage.desk && a.main) a.x = deskSpot();
-      a.x = Math.max(0, Math.min(W, a.x));
-      a.node.style.transform = "translateX(" + a.x.toFixed(1) + "px)";
-      a.node.classList.toggle("flip", a.dir < 0);
-    });
-
-    // разговоры по двое
-    if (!stage.sleeping && stage.actors.length > 1) {
-      const t = stage.talk;
-      if (!t) {
-        stage.talkIn -= dt;
-        if (stage.talkIn <= 0) startTalk();
-      } else if (t.phase === "approach" && t.a.target === null && t.b.target === null) {
-        t.phase = "talk";
-        t.a.dir = 1;
-        t.b.dir = -1;
-        drawLink(true);
-        actorSay(t.a, t.lines[0], 2800);
-        stage.talkTimer = setTimeout(() => {
-          if (!stage || stage.talk !== t) return;
-          actorSay(t.b, t.lines[1], 2900);
-          stage.talkTimer = setTimeout(() => {
-            if (!stage || stage.talk !== t) return;
-            drawLink(false);
-            [t.a, t.b].forEach((a) => {
-              a.talking = false;
-              a.wait = 0.5 + Math.random() * 2;
-            });
-            if (stage.desk) {
-              t.b.dir = 1;
-              t.a.target = Math.random() * visitorMax();
-            }
-            stage.talk = null;
-            stage.talkIn = 9 + Math.random() * 8;
-          }, 3100);
-        }, 2900);
-      }
-    }
-    stage.raf = requestAnimationFrame(stageTick);
-  }
-
-  function stageTap(i) {
-    if (!stage) return;
-    const a = stage.actors[i];
-    if (!a) return;
-    const ch = heroChar(a.id);
-    const list = a.main ? heroPhrases(heroContext(), ch) : ch.phrases;
-    a.k = (a.k || 0) + 1;
-    actorSay(a, list[a.k % list.length], 3600);
   }
 
   /* ================= собеседование ================= */
@@ -5499,8 +5208,6 @@
       renderLesson(id);
       return;
     }
-    if (act === "hero-tap") return heroSay();
-    if (act === "stage-tap") return stageTap(Number(el.dataset.i));
     if (act === "hero-count") {
       state.settings.heroCount = Number(el.dataset.n);
       save();
@@ -5826,16 +5533,6 @@
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && document.getElementById("zoom")) return closeZoom();
-    const actor = e.target.closest && e.target.closest('[data-act="stage-tap"]');
-    if (actor && (e.key === "Enter" || e.key === " ")) {
-      e.preventDefault();
-      return stageTap(Number(actor.dataset.i));
-    }
-    const hero = e.target.closest && e.target.closest('[data-act="hero-tap"]');
-    if (hero && (e.key === "Enter" || e.key === " ")) {
-      e.preventDefault();
-      return heroSay();
-    }
     const fig = e.target.closest && e.target.closest('[data-act="zoom-fig"]');
     if (fig && (e.key === "Enter" || e.key === " ")) {
       e.preventDefault();
@@ -6064,7 +5761,6 @@
     closeZoom();
     if (name !== "games" && game) stopGame();
     if (name !== "home") {
-      clearInterval(heroTimer);
       stopStage();
     }
 
@@ -6182,6 +5878,10 @@
     if (name === "lesson") {
       try { offset = Number(localStorage.getItem("reading/" + a)) || 0; } catch {}
     }
+    if (name === "home" && params.get("scene") === "office") {
+      view.querySelector(".studio-dashboard").scrollIntoView({ block: "center" });
+      return;
+    }
     const target = name === "lesson" && params.has("video") && document.getElementById("video-note-" + params.get("video"));
     if (target) {
       revealVideoNote(target);
@@ -6203,17 +5903,6 @@
   });
 
   window.addEventListener("hashchange", route);
-  let resizeTimer = null;
-  let wasDesktop = window.matchMedia && matchMedia("(min-width: 1024px)").matches;
-  window.addEventListener("resize", () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      const desk = matchMedia("(min-width: 1024px)").matches;
-      if (desk !== wasDesktop && currentRoute()[0] === "home") renderHome();
-      wasDesktop = desk;
-    }, 200);
-  });
-
   /* ================= PWA ================= */
 
   let deferredPrompt = null;

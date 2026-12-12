@@ -1,0 +1,90 @@
+/* Передний край стола на 67/320 ширины выше пола.
+   Центр кистей героя при печати — (76, 135) в локальных координатах. */
+.studio-dashboard { grid-template-columns: .87fr 1.13fr; background: linear-gradient(115deg,#101d49,#223672 52%,#192957); }
+.studio-dashboard .nh-scene {
+  isolation: isolate;
+  container-type: inline-size;
+  min-height: clamp(300px, 24vw, 376px);
+}
+.studio-dashboard .nh-scene-bg {
+  mask-image: linear-gradient(90deg, transparent, black 14%);
+}
+.studio-dashboard .nh-desk { left: 41%; width: 57%; bottom: 0; }
+.nh-scene .hero-stage { inset: 0; }
+.nh-scene .actor {
+  display: block; width: min(22cqw,calc(var(--office-height,330px) * .39));
+  border: 0; padding: 0; background: none; bottom: 4%; appearance: none;
+}
+.nh-scene .actor[data-i="0"] {
+  --lead: min(26cqw,calc(var(--office-height,330px) * .44));
+  width: var(--lead);
+  bottom: calc(11.934cqw - .2566 * var(--lead));
+}
+.nh-scene .actor[data-i="2"] { bottom: 2%; }
+.nh-scene .actor-art { display: block; }
+.nh-scene .actor-art svg { pointer-events: none; }
+.nh-scene .actor.walking .actor-art .hero-svg { animation: none; }
+.nh-scene .actor:focus-visible .actor-art, .crew-scan:focus-visible, .crew-controls button:focus-visible {
+  border-radius: 16px; outline: 2px solid white; outline-offset: 2px;
+}
+.nh-scene .actor .px-svg { width: 123%; margin-left: -11.5%; }
+.nh-scene.is-paused * { animation-play-state: paused !important; transition: none !important; }
+.crew-scan {
+  position: absolute; width: 26%; height: 43%; top: 6%; left: 15%;
+  cursor: pointer; border: none; background: transparent;
+}
+.crew-speech {
+  position: absolute; z-index: 7;
+  pointer-events: none; width: max-content; max-width: min(230px,80%);
+  padding: 10px 14px;
+  font-size: clamp(12px,2.1cqw,14px); font-weight: 610; line-height: 1.35;
+  background: #fff; color: #142044; border-radius: 15px;
+  box-shadow: 0 4px 20px #0d14354d;
+  opacity: 0; transform: translate(-50%,5px);
+  transition: opacity .12s ease-out, transform .14s ease-out;
+}
+.crew-speech.show {
+  opacity: 1; transform: translate(-50%,0);
+  transition: opacity .16s ease-out, transform .21s cubic-bezier(.2,.8,.2,1);
+}
+.crew-speech::after {
+  position: absolute; content: ""; top: calc(100% - 7px); width: 12px; height: 12px;
+  background: #fff; transform: rotate(45deg);
+  left: clamp(15px, calc(50% - 6px + var(--pointer)), calc(100% - 26px));
+}
+.crew-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+.crew-controls button {
+  display: inline-flex; align-items: center; justify-content: center; color: white; cursor: pointer;
+  min-height: 38px; font-weight: 570; font-size: 13px; letter-spacing: -.01em;
+  padding: 8px 13px; gap: 7px;
+  background: #a3ceff14; border: 1px solid #bde8ff42; border-radius: 12px;
+  transition: background-color .15s ease-out;
+}
+.crew-controls button[hidden], .crew-controls:empty { display: none; }
+.crew-controls svg { width: 16px; height: 16px; fill: none; stroke: #acf3ff; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+.crew-controls button:active { background: #5690ff99; }
+@media (hover: hover) and (pointer: fine) {
+  .crew-controls button:hover { background: #a3ceff36; }
+  .nh-scene .actor:hover .actor-art { filter: drop-shadow(0 0 6px #78e1ffc9); }
+  .nh-scene:has(.crew-scan:hover) .office-model { filter: drop-shadow(0 0 5px #38fff8); }
+}
+@media (max-width:1023px) {
+  .studio-ranking { padding: 24px 18px 24px 26px; }
+  .studio-dashboard .nh-scene { min-height: 285px; }
+  .crew-controls button { font-size: 12px; padding: 7px 9px; }
+}
+@media (max-width:760px) {
+  .studio-dashboard { grid-template-columns: minmax(0,1fr); }
+  .studio-ranking { padding: 20px; }
+  .studio-ranking a { margin-top: 13px; }
+  .crew-controls { margin-top: 13px; }
+  .studio-dashboard .nh-scene { min-height: clamp(227px,64vw,310px); }
+  .studio-dashboard .nh-scene-bg { mask-image: linear-gradient(transparent,#000 14%); }
+  .nh-scene .actor { width: min(24cqw,calc(var(--office-height,235px) * .42)); }
+  .nh-scene .actor[data-i="0"] { --lead: min(30cqw,calc(var(--office-height,235px) * .45)); }
+  .crew-speech { max-width: min(205px,74%); padding: 8px 11px; border-radius: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crew-speech, .crew-speech.show { transform: translate(-50%,0); transition: opacity .13s ease-out; }
+  .nh-scene .actor-art { transition: none; }
+}

@@ -1,0 +1,75 @@
+/* Свет и движение ночной студии. Размерами слоёв управляет сцена. */
+.nh-scene .scene-svg .office-model {
+  filter: drop-shadow(0 0 3px #2ce8ff94);
+}
+.nh-scene .scene-svg .office-wave {
+  animation: studio-sweep 5.2s ease-in-out infinite;
+}
+.nh-scene .scene-svg .office-radiance {
+  animation: studio-light 4.6s ease-in-out infinite alternate;
+}
+.nh-scene .scene-svg .office-rays {
+  animation: studio-light 2.6s ease-in-out infinite alternate-reverse;
+}
+.nh-scene .desk-svg .office-lamp-glow {
+  opacity: .75;
+  animation: studio-light 3s ease-in-out infinite alternate;
+}
+.nh-scene .desk-svg .office-steam {
+  animation: studio-steam 3.6s ease-out infinite;
+}
+.nh-scene .desk-svg .office-logo {
+  filter: drop-shadow(0 0 2px #5df3ff);
+}
+.nh-scene[data-office="work"] .desk-svg .office-logo {
+  animation: studio-light 1.6s ease-in-out infinite alternate;
+}
+.nh-scene[data-office="scan"] .scene-svg .office-wave {
+  animation-duration: 2.3s;
+  filter: drop-shadow(0 1px 2px #31faff);
+}
+.nh-scene[data-office="idea"] .desk-svg .office-lamp-glow {
+  filter: brightness(1.44);
+  animation-duration: 1.4s;
+}
+.nh-scene[data-office="rest"] .scene-svg .office-model,
+.nh-scene[data-office="rest"] .desk-svg .office-logo {
+  opacity: .53;
+}
+.nh-scene[data-office="rest"] .scene-svg .office-wave {
+  animation: none;
+  opacity: 0;
+}
+.coffee-break .office-mug {
+  transform-origin: 246px 64px;
+  animation: studio-sip 4.1s ease-in-out;
+}
+@keyframes studio-sip {
+  0%,17%,88%,100% { transform: none; }
+  42%,64% { transform: translate(-67px,var(--lift-y)) rotate(-10deg); }
+}
+@keyframes studio-light {
+  from { opacity: .62; }
+  to { opacity: 1; }
+}
+@keyframes studio-sweep {
+  0%, 100% { transform: translateY(-43px); opacity: .08; }
+  25%, 75% { opacity: 1; }
+  50% { transform: translateY(27px); opacity: .28; }
+}
+@keyframes studio-steam {
+  0% { transform: translate(0, 4px); opacity: 0; }
+  34% { opacity: .64; }
+  100% { transform: translate(-3px, -9px); opacity: 0; }
+}
+.nh-scene.is-paused :is(.scene-svg, .desk-svg) * {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nh-scene :is(.scene-svg, .desk-svg) * {
+    animation: none !important;
+  }
+  .nh-scene .desk-svg .office-steam {
+    opacity: .54;
+  }
+}

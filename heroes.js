@@ -1,18 +1,6 @@
-// Персонажи-компаньоны BIM Academy. Каждый собирается из SVG-частей:
-// тело и лицо у каждого свои, а позы, предметы и эффекты общие —
-// поэтому все пятеро двигаются одинаково и выглядят в одном стиле.
+// Пять компаньонов BIM Academy. У каждого свой силуэт и характерные жесты.
 (function () {
   "use strict";
-
-  // Общая система координат: viewBox 0 0 160 150, персонаж стоит по центру (x = 80).
-  const O = 'class="o"'; // контур в мультяшном стиле
-
-  const eyeDot = (x, y, r) => ({
-    open: '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#1d2133"/><circle cx="' + (x + r * 0.35) + '" cy="' + (y - r * 0.35) + '" r="' + r * 0.35 + '" fill="#fff"/>',
-    down: '<circle cx="' + x + '" cy="' + (y + 1.6) + '" r="' + r + '" fill="#1d2133"/>',
-    closed: '<path d="M' + (x - r - 1) + " " + y + " q" + (r + 1) + " " + (r + 0.5) + " " + (2 * r + 2) + ' 0" class="ln"/>',
-    happy: '<path d="M' + (x - r - 1) + " " + (y + 1) + " q" + (r + 1) + " " + -(r + 2) + " " + (2 * r + 2) + ' 0" class="ln"/>'
-  });
 
   const CHARS = [
     {
@@ -20,33 +8,6 @@
       name: "Инженер",
       role: "Трудяга в каске",
       desc: "Чертит, сверяет оси, пьёт кофе и всегда знает, что делать дальше.",
-      anchors: { crown: 27, neck: 81, chest: 100, shoulderL: [58, 86], shoulderR: [102, 86] },
-      armColor: "#3b6fd8",
-      handColor: "#f3c9a4",
-      back: "",
-      body:
-        '<rect x="65" y="118" width="11" height="19" rx="5" fill="#2c4f9e" ' + O + '/>' +
-        '<rect x="84" y="118" width="11" height="19" rx="5" fill="#2c4f9e" ' + O + '/>' +
-        '<ellipse cx="69" cy="138" rx="8" ry="4" fill="#3a2f2a" ' + O + '/>' +
-        '<ellipse cx="91" cy="138" rx="8" ry="4" fill="#3a2f2a" ' + O + '/>' +
-        '<rect x="56" y="78" width="48" height="46" rx="16" fill="#3b6fd8" ' + O + '/>' +
-        '<path d="M66 78 L80 90 L94 78" fill="#f7f7fb" ' + O + '/>' +
-        '<rect x="68" y="98" width="24" height="14" rx="4" fill="#4d82ea" ' + O + '/>' +
-        '<rect x="71" y="101" width="6" height="2" rx="1" fill="#f5a524"/>',
-      head:
-        '<circle cx="58" cy="58" r="5" fill="#f3c9a4" ' + O + '/>' +
-        '<circle cx="102" cy="58" r="5" fill="#f3c9a4" ' + O + '/>' +
-        '<circle cx="80" cy="57" r="22" fill="#f3c9a4" ' + O + '/>' +
-        '<path d="M56 50 Q56 28 80 28 Q104 28 104 50 Z" fill="#f5a524" ' + O + '/>' +
-        '<rect x="52" y="47" width="56" height="6" rx="3" fill="#e8941a" ' + O + '/>' +
-        '<rect x="77" y="29" width="6" height="18" rx="2" fill="#ffd27a"/>' +
-        '<circle cx="68" cy="67" r="3.5" fill="#f2a08f" opacity=".6"/><circle cx="92" cy="67" r="3.5" fill="#f2a08f" opacity=".6"/>',
-      eyes: [eyeDot(72, 60, 2.8), eyeDot(88, 60, 2.8)],
-      mouth: {
-        smile: '<path d="M74 69 q6 5 12 0" class="ln"/>',
-        open: '<path d="M73 68 q7 9 14 0 Z" fill="#7a2f2f" class="ln"/>',
-        small: '<circle cx="80" cy="70" r="2" fill="#7a2f2f"/>'
-      },
       phrases: [
         "Сначала оси и уровни — потом всё остальное.",
         "Синхронизировался? Тогда можно и за кофе.",
@@ -59,30 +20,6 @@
       name: "Кот-архитектор",
       role: "Ленивый и милый",
       desc: "Спит на клавиатуре, сидит в коробке-кубе и иногда даже помогает.",
-      anchors: { crown: 37, neck: 82, chest: 104, shoulderL: [62, 92], shoulderR: [98, 92] },
-      armColor: "#f0a35a",
-      handColor: "#fbd9b0",
-      armLen: 20,
-      back: '<path class="tail" d="M100 126 Q132 122 126 96 Q122 82 131 72" fill="none" stroke="#1d2133" stroke-width="12" stroke-linecap="round"/>' +
-        '<path class="tail" d="M100 126 Q132 122 126 96 Q122 82 131 72" fill="none" stroke="#f0a35a" stroke-width="8" stroke-linecap="round"/>',
-      body:
-        '<ellipse cx="80" cy="108" rx="26" ry="28" fill="#f0a35a" ' + O + '/>' +
-        '<ellipse cx="80" cy="114" rx="15" ry="18" fill="#fbd9b0"/>' +
-        '<ellipse cx="68" cy="135" rx="9" ry="5" fill="#fbd9b0" ' + O + '/>' +
-        '<ellipse cx="92" cy="135" rx="9" ry="5" fill="#fbd9b0" ' + O + '/>',
-      head:
-        '<path d="M58 50 L59 29 L75 42 Z" fill="#f0a35a" ' + O + '/><path d="M61 46 L62 34 L71 42 Z" fill="#f6b5b5"/>' +
-        '<path d="M102 50 L101 29 L85 42 Z" fill="#f0a35a" ' + O + '/><path d="M99 46 L98 34 L89 42 Z" fill="#f6b5b5"/>' +
-        '<ellipse cx="80" cy="60" rx="26" ry="22" fill="#f0a35a" ' + O + '/>' +
-        '<path d="M74 40 q2 5 0 9 M80 39 q2 5 0 10 M86 40 q2 5 0 9" stroke="#d27f36" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
-        '<path d="M80 66 l-3 -3 h6 z" fill="#e6828a"/>' +
-        '<path d="M56 66 h12 M56 71 l12 -2 M104 66 h-12 M104 71 l-12 -2" stroke="#1d2133" stroke-width="1.2" stroke-linecap="round"/>',
-      eyes: [eyeDot(71, 59, 3.4), eyeDot(89, 59, 3.4)],
-      mouth: {
-        smile: '<path d="M74 68 q3 3 6 0 q3 3 6 0" class="ln"/>',
-        open: '<path d="M75 68 q5 9 10 0 Z" fill="#7a2f2f" class="ln"/>',
-        small: '<path d="M77 69 q3 2 6 0" class="ln"/>'
-      },
       phrases: [
         "Мур. Можно я полежу на твоей модели?",
         "Purge unused — это я про свою миску.",
@@ -95,43 +32,6 @@
       name: "BIM-бот",
       role: "Технарь",
       desc: "Сканирует модель лучом, ищет коллизии, мигает антенной и подзаряжается.",
-      anchors: { crown: 31, neck: 79, chest: 99, shoulderL: [57, 86], shoulderR: [103, 86] },
-      armColor: "#9fb0c8",
-      handColor: "#6b7a92",
-      back: "",
-      body:
-        '<rect x="60" y="121" width="40" height="15" rx="7" fill="#3a4256" ' + O + '/>' +
-        '<circle cx="68" cy="128.5" r="4" fill="#6b7a92"/><circle cx="80" cy="128.5" r="4" fill="#6b7a92"/><circle cx="92" cy="128.5" r="4" fill="#6b7a92"/>' +
-        '<rect x="74" y="73" width="12" height="9" fill="#9fb0c8" ' + O + '/>' +
-        '<rect x="57" y="80" width="46" height="42" rx="10" fill="#c9d5e6" ' + O + '/>' +
-        '<rect x="66" y="88" width="28" height="18" rx="4" fill="#3a4256" ' + O + '/>' +
-        '<circle class="led led1" cx="73" cy="97" r="3" fill="#5fe1ff"/><circle class="led led2" cx="80" cy="97" r="3" fill="#ffd166"/><circle class="led led3" cx="87" cy="97" r="3" fill="#7ee08a"/>' +
-        '<rect x="67" y="110" width="26" height="4" rx="2" fill="#9fb0c8"/>',
-      head:
-        '<path d="M80 34 V22" stroke="#1d2133" stroke-width="2.4"/>' +
-        '<circle class="antenna" cx="80" cy="19" r="4.5" fill="#ff6b8b" ' + O + '/>' +
-        '<circle cx="53" cy="54" r="5" fill="#9fb0c8" ' + O + '/><circle cx="107" cy="54" r="5" fill="#9fb0c8" ' + O + '/>' +
-        '<rect x="54" y="33" width="52" height="42" rx="12" fill="#c9d5e6" ' + O + '/>' +
-        '<rect x="60" y="39" width="40" height="30" rx="8" fill="#1f2a44"/>',
-      eyes: [
-        {
-          open: '<rect x="68" y="47" width="7" height="10" rx="3" fill="#5fe1ff"/>',
-          down: '<rect x="68" y="51" width="7" height="7" rx="3" fill="#5fe1ff"/>',
-          closed: '<path d="M68 53 h7" stroke="#5fe1ff" stroke-width="2.4" stroke-linecap="round"/>',
-          happy: '<path d="M68 54 l3.5 -4 l3.5 4" stroke="#5fe1ff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-        },
-        {
-          open: '<rect x="85" y="47" width="7" height="10" rx="3" fill="#5fe1ff"/>',
-          down: '<rect x="85" y="51" width="7" height="7" rx="3" fill="#5fe1ff"/>',
-          closed: '<path d="M85 53 h7" stroke="#5fe1ff" stroke-width="2.4" stroke-linecap="round"/>',
-          happy: '<path d="M85 54 l3.5 -4 l3.5 4" stroke="#5fe1ff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-        }
-      ],
-      mouth: {
-        smile: '<path d="M73 62 q7 4 14 0" stroke="#5fe1ff" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
-        open: '<rect x="73" y="60" width="14" height="5" rx="2.5" fill="#5fe1ff"/>',
-        small: '<path d="M76 63 h8" stroke="#5fe1ff" stroke-width="2.2" stroke-linecap="round"/>'
-      },
       phrases: [
         "Сканирую… прогресс дня: в норме.",
         "Коллизий не обнаружено. Продолжаем.",
@@ -143,43 +43,7 @@
       id: "owl",
       name: "Сова-наставник",
       role: "Мудрая",
-      desc: "Читает книгу, поправляет очки, днём дремлет, а вечером оживляется.",
-      anchors: { crown: 52, neck: 89, chest: 108, shoulderL: [52, 92], shoulderR: [108, 92] },
-      armColor: "#7d5a3c",
-      handColor: "#7d5a3c",
-      armLen: 30,
-      armWidth: 13,
-      back: "",
-      body:
-        '<path d="M70 134 l-4 5 M70 134 l0 6 M70 134 l4 5 M90 134 l-4 5 M90 134 l0 6 M90 134 l4 5" stroke="#e8941a" stroke-width="3" stroke-linecap="round"/>' +
-        '<path d="M58 66 L54 47 L70 58 Z" fill="#9a7350" ' + O + '/>' +
-        '<path d="M102 66 L106 47 L90 58 Z" fill="#9a7350" ' + O + '/>' +
-        '<ellipse cx="80" cy="95" rx="32" ry="41" fill="#9a7350" ' + O + '/>' +
-        '<ellipse cx="80" cy="110" rx="20" ry="23" fill="#e6cfa8"/>' +
-        '<path d="M72 102 l3 3 l3 -3 M82 102 l3 3 l3 -3 M76 112 l3 3 l3 -3 M86 112 l3 3 l3 -3 M72 122 l3 3 l3 -3 M82 122 l3 3 l3 -3" stroke="#b8956a" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
-      head:
-        '<circle cx="68" cy="72" r="13" fill="#f3e3c4" ' + O + '/>' +
-        '<circle cx="92" cy="72" r="13" fill="#f3e3c4" ' + O + '/>' +
-        '<path d="M80 79 l-5 -4 h10 z" fill="#f5a524" ' + O + '/>',
-      front:
-        '<circle cx="68" cy="72" r="10" fill="none" stroke="#3a3a4a" stroke-width="2"/>' +
-        '<circle cx="92" cy="72" r="10" fill="none" stroke="#3a3a4a" stroke-width="2"/>' +
-        '<path d="M78 72 h4" stroke="#3a3a4a" stroke-width="2"/>',
-      eyes: [
-        {
-          open: '<circle cx="68" cy="72" r="5.5" fill="#1d2133"/><circle cx="70" cy="70" r="2" fill="#fff"/>',
-          down: '<circle cx="68" cy="75" r="5.5" fill="#1d2133"/>',
-          closed: '<path d="M62 72 q6 5 12 0" class="ln"/>',
-          happy: '<path d="M62 74 q6 -7 12 0" class="ln"/>'
-        },
-        {
-          open: '<circle cx="92" cy="72" r="5.5" fill="#1d2133"/><circle cx="94" cy="70" r="2" fill="#fff"/>',
-          down: '<circle cx="92" cy="75" r="5.5" fill="#1d2133"/>',
-          closed: '<path d="M86 72 q6 5 12 0" class="ln"/>',
-          happy: '<path d="M86 74 q6 -7 12 0" class="ln"/>'
-        }
-      ],
-      mouth: { smile: "", open: '<path d="M77 82 l3 4 l3 -4 z" fill="#7a2f2f"/>', small: "" },
+      desc: "Читает чертежи, расправляет крылья и отвечает на вопросы.",
       phrases: [
         "Повторение — мать учения. И LOD 300.",
         "Мудрый инженер сначала читает EIR.",
@@ -191,28 +55,7 @@
       id: "beaver",
       name: "Бобр-строитель",
       role: "Весёлый",
-      desc: "Строит стену из брёвен, грызёт карандаш и подбадривает не сдаваться.",
-      anchors: { crown: 37, neck: 83, chest: 100, shoulderL: [60, 90], shoulderR: [100, 90] },
-      armColor: "#a8743f",
-      handColor: "#7a5228",
-      armLen: 24,
-      back:
-        '<g class="tail"><ellipse cx="114" cy="128" rx="20" ry="9" transform="rotate(-18 114 128)" fill="#5b3a22" ' + O + '/>' +
-        '<path d="M102 126 l20 -6 M105 132 l20 -7 M110 122 l8 14 M118 119 l8 14" stroke="#3f2816" stroke-width="1.4"/></g>',
-      body:
-        '<ellipse cx="80" cy="106" rx="27" ry="30" fill="#a8743f" ' + O + '/>' +
-        '<ellipse cx="80" cy="112" rx="16" ry="20" fill="#e8c49a"/>' +
-        '<ellipse cx="68" cy="135" rx="9" ry="5" fill="#5b3a22" ' + O + '/>' +
-        '<ellipse cx="92" cy="135" rx="9" ry="5" fill="#5b3a22" ' + O + '/>',
-      head:
-        '<circle cx="61" cy="41" r="6.5" fill="#a8743f" ' + O + '/><circle cx="99" cy="41" r="6.5" fill="#a8743f" ' + O + '/>' +
-        '<circle cx="80" cy="59" r="23" fill="#a8743f" ' + O + '/>' +
-        '<ellipse cx="80" cy="70" rx="13" ry="9.5" fill="#e8c49a" ' + O + '/>' +
-        '<ellipse cx="80" cy="64" rx="5" ry="3.6" fill="#2b1d14"/>' +
-        '<rect x="76" y="76" width="4" height="6.5" rx="1" fill="#fff" ' + O + '/><rect x="80" y="76" width="4" height="6.5" rx="1" fill="#fff" ' + O + '/>' +
-        '<g transform="rotate(-25 104 40)"><rect x="96" y="37" width="20" height="4.5" rx="1.5" fill="#f5c542" ' + O + '/><path d="M116 37 l5 2.25 l-5 2.25 z" fill="#f3d9b0"/></g>',
-      eyes: [eyeDot(71, 55, 2.8), eyeDot(89, 55, 2.8)],
-      mouth: { smile: '<path d="M73 71 q7 4 14 0" class="ln"/>', open: '<path d="M73 71 q7 6 14 0" class="ln"/>', small: "" },
+      desc: "Сверяет размеры на чертеже и подбадривает команду.",
       phrases: [
         "Бревно к бревну — урок к уроку!",
         "Стену строю. Многослойную, как учили.",
@@ -240,168 +83,234 @@
     { level: 6, title: "BIM-эксперт" }
   ];
 
-  // Что персонаж держит в руке в данном состоянии. Предмет рисуется вокруг кисти
-  // и вложен в группу руки, поэтому движется вместе с ней.
-  function heldItem(c, side, state, hx, hy) {
-    if (side === "r" && state === "coffee") {
-      return (
-        '<rect x="' + (hx - 15) + '" y="' + (hy - 7) + '" width="13" height="14" rx="3" fill="#fff" ' + O + "/>" +
-        '<rect x="' + (hx - 13) + '" y="' + (hy - 4.5) + '" width="9" height="2.6" fill="#8a5a3c"/>' +
-        '<path d="M' + (hx - 2) + " " + (hy - 3) + " q5 0 5 3.5 t-5 3.5" + '" fill="none" stroke="#1d2133" stroke-width="2"/>' +
-        '<path class="steam s1" d="M' + (hx - 11) + " " + (hy - 9) + ' q-3 -4 0 -8 t0 -8" fill="none" stroke="#d6deec" stroke-width="2" stroke-linecap="round"/>' +
-        '<path class="steam s2" d="M' + (hx - 6) + " " + (hy - 9) + ' q-3 -4 0 -8 t0 -8" fill="none" stroke="#d6deec" stroke-width="2" stroke-linecap="round"/>'
-      );
-    }
-    if (side === "r" && state === "work" && c.id !== "bot" && c.id !== "beaver") {
-      return '<rect x="' + (hx - 2) + '" y="' + (hy - 2) + '" width="4" height="15" rx="1.5" transform="rotate(35 ' + hx + " " + hy + ')" fill="#f5c542" ' + O + "/>" +
-        '<path d="M' + (hx - 6.3) + " " + (hy + 10.3) + " l-1.6 4 3.3 -2.3z" + '" fill="#1d2133"/>';
-    }
-    if (side === "l" && state === "work" && c.id === "beaver") {
-      return '<rect x="' + (hx - 16) + '" y="' + (hy - 4) + '" width="20" height="8" rx="4" fill="#b98352" ' + O + "/>" +
-        '<circle cx="' + (hx - 12) + '" cy="' + hy + '" r="2.4" fill="#e0b98a"/>';
-    }
-    return "";
+  // Локальные координаты 152 × 174. Глаза, суставы, хвост и реквизит
+  // имеют свои опорные точки. Поза меняется без пересборки фигуры.
+  const colors = {
+    amber: ["#fff59b","#ffbd26","#f0790e"],
+    coat: ["#74c9ff","#296ce6","#243696"],
+    skin: ["#ffebce","#ffc293","#ed886b"],
+    ginger: ["#ffda85","#ff9642","#cc4b22"],
+    cream: ["#fffef2","#fff0d0","#efb38c"],
+    plum: ["#a397e0","#6358a7","#382f6b"],
+    wood: ["#e4a165","#b8643e","#743329"],
+    shell: ["#ffffff","#d4ecff","#6e8bd2"],
+    glass: ["#335194","#162353","#10142d"],
+    mint: ["#7fffff","#2ac5cf","#11669b"],
+    boot: ["#495681","#27345a","#121934"]
+  };
+  const ink = "#191d3a";
+  const hue = c => colors[c] ? "url(#" + c + ")" : c;
+  const oval = (x,y,rx,ry,c,line=0) =>
+    `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${hue(c)}" stroke="${line ? ink : "none"}" stroke-width="${line}"/>`;
+  const path = (d,color,width=0,stroke=ink) =>
+    `<path d="${d}" fill="${hue(color)}" stroke="${width ? stroke : "none"}" stroke-width="${width}"/>`;
+  const line = (d,c=ink,w=2.4) => path(d,"none",w,c);
+  const pair = g => g + '<g transform="translate(152 0) scale(-1 1)">' + g + '</g>';
+  const group = (cl,art) => `<g class="${cl}">${art}</g>`;
+  const shine = d => line(d,"#ffffffad",2.5);
+  let serial = 0;
+  const defs = Object.entries(colors).map(([key, [a,b,c]]) =>
+    `<linearGradient id="${key}" x1=".25" y1="0" x2=".65" y2="1">
+      <stop stop-color="${a}"/><stop offset=".52" stop-color="${b}"/><stop offset="1" stop-color="${c}"/>
+    </linearGradient>`).join("");
+
+  function eyes(y, space, r, iris) {
+    return [-1,1].map(side => {
+      const x = 76 + side*space;
+      return `<g transform="translate(${x} ${y})">
+        <g class="eye-lid">
+          ${oval(0,0,r+2,r+3,"#fffefa",2.1)}
+          <g class="pupil">
+            ${oval(0,0,r,r+1,iris)}${oval(0,-1,r*.78,r*.9,"#171832")}
+            ${oval(-r*.35,-r*.48,r*.34,r*.34,"#fff")}${oval(r*.36,r*.28,1.3,1.3,"#fff")}
+          </g>
+        </g>
+        <g class="shut-eye">${line(`M-${r} 0 Q0 7 ${r} 0`,ink,3.5)}</g>
+      </g>`;
+    }).join("");
   }
 
-  function arm(c, side, state) {
-    const [sx, sy] = side === "l" ? c.anchors.shoulderL : c.anchors.shoulderR;
-    const len = c.armLen || 27;
-    const w = c.armWidth || 11;
-    const owl = c.id === "owl";
-    const hx = sx;
-    const hy = sy + len - 3;
-    const shape = owl
-      ? '<path d="M' + sx + " " + sy + " q" + (side === "l" ? -9 : 9) + " " + len * 0.55 + " 0 " + len + " q" + (side === "l" ? 6 : -6) + " " + -len * 0.5 + " 0 " + -len + 'z" fill="' + c.armColor + '" ' + O + "/>"
-      : '<rect x="' + (sx - w / 2) + '" y="' + (sy - 3) + '" width="' + w + '" height="' + len + '" rx="' + w / 2 + '" fill="' + c.armColor + '" ' + O + "/>" +
-        '<circle cx="' + hx + '" cy="' + hy + '" r="' + (w / 2 + 0.6) + '" fill="' + c.handColor + '" ' + O + "/>";
-    const held = heldItem(c, side, state, hx, hy);
-    return (
-      '<g class="arm arm-' + side + '" style="transform-origin:' + sx + "px " + sy + 'px">' +
-      shape +
-      (held ? '<g class="held" style="transform-origin:' + hx + "px " + hy + 'px">' + held + "</g>" : "") +
-      "</g>"
-    );
+  function smile(y, color=ink) {
+    return `<g transform="translate(76 ${y})">
+      ${line("M-7 0Q0 7 7 0",color,2.8)}
+      <g class="voice">
+        ${path("M-7 0Q0 2 7 0Q5 10 0 10Q-5 10-7 0","#591f38",1.5)}
+        ${oval(0,6,4,2.6,"#ff8395")}
+      </g>
+    </g>`;
   }
 
-  // Предметы в руках и эффекты вокруг — общие для всех персонажей.
-  function prop(c, state) {
-    if (state === "work") {
-      if (c.id === "bot") {
-        return (
-          '<g class="scan"><path class="beam" d="M126 94 L124 104 L150 104 Z" fill="#5fe1ff" opacity=".35"/>' +
-          '<path d="M126 108 l11 -6 l11 6 l-11 6 z" fill="#c8f3ff" ' + O + '/>' +
-          '<path d="M126 108 v13 l11 6 v-13 z" fill="#7fd3ea" ' + O + '/><path d="M148 108 v13 l-11 6 v-13 z" fill="#a9e6f5" ' + O + '/>' +
-          '<circle class="hit" cx="137" cy="112" r="3" fill="#ff6b8b"/></g>'
-        );
-      }
-      if (c.id === "beaver") {
-        const log = (x, y, i) =>
-          '<g class="log" style="--i:' + i + '"><rect x="' + x + '" y="' + y + '" width="22" height="8" rx="4" fill="#b98352" ' + O + '/><circle cx="' + (x + 4) + '" cy="' + (y + 4) + '" r="2.4" fill="#e0b98a"/></g>';
-        return '<g class="wall">' + log(10, 130, 0) + log(32, 130, 1) + log(21, 122, 2) + log(10, 114, 3) + log(32, 114, 4) + "</g>";
-      }
-      return (
-        '<g class="board"><rect x="57" y="97" width="46" height="30" rx="4" fill="#eef4ff" ' + O + '/>' +
-        '<path d="M62 120 h36 M66 104 v19 M62 112 h20" stroke="#bccbe8" stroke-width="1"/>' +
-        '<path class="draw" d="M66 118 L66 104 L88 104 L88 118 Z M66 111 H88 M77 104 V118" fill="none" stroke="#3b6fd8" stroke-width="1.8" stroke-linejoin="round"/></g>'
-      );
-    }
-    if (state === "read") {
-      return (
-        '<g class="book"><path d="M58 102 Q69 98 80 103 V125 Q69 120 58 124 Z" fill="#fff" ' + O + '/>' +
-        '<path d="M102 102 Q91 98 80 103 V125 Q91 120 102 124 Z" fill="#fff" ' + O + '/>' +
-        '<path d="M62 108 h13 M62 112 h13 M62 116 h10 M85 108 h13 M85 112 h13 M85 116 h9" stroke="#bccbe8" stroke-width="1.4"/>' +
-        '<path class="page" d="M80 103 Q91 98 101 102 V124 Q91 120 80 125 Z" fill="#f4f6fb" ' + O + '/>' +
-        '<path d="M56 104 V127 Q68 122 80 127 Q92 122 104 127 V104" fill="none" stroke="#d4508a" stroke-width="3" stroke-linejoin="round"/></g>'
-      );
-    }
-    if (state === "game") {
-      return (
-        '<g class="laptop"><path d="M60 96 h40 l3 24 h-46 z" fill="#3a4256" ' + O + '/>' +
-        '<path d="M75 104 l5 -3 l5 3 l-5 3 z M75 104 v5 l5 3 v-5 z M85 104 v5 l-5 3" fill="#c9d5e6"/>' +
-        '<rect x="52" y="119" width="56" height="6" rx="3" fill="#6b7a92" ' + O + "/></g>" +
-        '<g class="pop"><path d="M116 70 l2.5 5 5.5 .8 -4 3.9 1 5.5 -5 -2.6 -5 2.6 1 -5.5 -4 -3.9 5.5 -.8 z" fill="#ffd166" ' + O + '/></g>' +
-        '<g class="pop pop2"><path d="M38 80 c0-4 6-4 6 0 c0-4 6-4 6 0 c0 4-6 8-6 8 s-6-4-6-8z" fill="#ff6b8b" ' + O + "/></g>"
-      );
-    }
-    if (state === "sleep") {
-      return (
-        '<g class="zzz"><text class="z z1" x="108" y="40">z</text><text class="z z2" x="116" y="30">z</text><text class="z z3" x="125" y="18">Z</text></g>'
-      );
-    }
-    if (state === "cheer") {
-      return (
-        '<g class="spark"><path d="M128 40 c0-5 7-5 7 0 c0-5 7-5 7 0 c0 5-7 10-7 10 s-7-5-7-10z" fill="#ff6b8b" ' + O + '/>' +
-        '<path class="tw" d="M30 46 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 z" fill="#ffd166"/>' +
-        '<path class="tw tw2" d="M120 18 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5 z" fill="#ffd166"/></g>'
-      );
-    }
-    if (state === "celebrate") {
-      const colors = ["#ff6b8b", "#ffd166", "#5fe1ff", "#7ee08a", "#b69cff"];
-      let s = '<g class="confetti">';
-      for (let i = 0; i < 14; i++) {
-        const x = 12 + ((i * 37) % 136);
-        s +=
-          '<rect class="cf" style="--d:' + ((i * 0.23) % 1.6).toFixed(2) + "s;--r:" + ((i * 47) % 360) + 'deg" x="' + x + '" y="-8" width="5" height="8" rx="1" fill="' + colors[i % colors.length] + '"/>';
-      }
-      return s + "</g>";
-    }
-    return "";
+  function engineer() {
+    const face = pair(oval(35,73,8,10,"skin",3) + oval(34,74,3,5,"#dd8067")) +
+      path("M34 52Q36 21 76 22Q117 21 118 51L114 79Q112 99 76 103Q40 100 38 79Z","skin",3) +
+      path("M37 54Q72 68 116 54L116 39H37Z","#be54364b") +
+      pair(path("M34 48L37 68Q39 72 42 67L44 57L54 51L55 44Z","#493047",2) +
+        line("M50 60Q56 56 63 59","#5e3540",3.3) + oval(50,82,6,3.6,"#f48b78")) +
+      eyes(72,18,6.7,"#9f6043") + line("M75 76l-2 4 5 1","#df835e",2.1) + smile(87);
+    const helmet = path("M30 46Q30 10 76 9Q122 10 122 46Z","amber",3.2) +
+      pair(path("M41 39Q42 22 59 18L51 36Z","#fff9bb9c") + line("M37 39L37 34","#dc670b",3)) +
+      path("M65 36L67 12Q68 6 76 6Q84 6 85 12L87 36","#ffda42",2.5,"#b66313") +
+      shine("M72 13L71 29") +
+      path("M27 44Q76 34 125 44Q132 53 120 55Q76 49 32 55Q20 52 27 44Z","amber",3) +
+      shine("M32 46Q72 39 113 45") +
+      path("M76 18L84 23V32L76 36L68 32V23Z","#fffce9",1.4,"#b76b13") +
+      path("M70 24l6-3 6 3-6 3zM70 26l5 3v5l-5-3zM82 26l-5 3v5l5-3z","#285bd2");
+    return face + helmet;
   }
 
-  function accessories(c, level) {
-    let s = "";
-    const a = c.anchors;
-    if (level >= 2) {
-      s += '<path d="M80 ' + (a.chest - 6) + " l2 4 4.5 .6 -3.3 3.1 .8 4.5 -4 -2.2 -4 2.2 .8 -4.5 -3.3 -3.1 4.5 -.6z" + '" fill="#ffd166" ' + O + "/>";
-    }
-    if (level >= 4) {
-      s +=
-        '<path d="M80 ' + a.neck + " l-9 -5 v10 z M80 " + a.neck + ' l9 -5 v10 z" fill="#d4508a" ' + O + "/>" +
-        '<circle cx="80" cy="' + a.neck + '" r="2.6" fill="#b23a70" ' + O + "/>";
-    }
-    if (level >= 6) {
-      const y = a.crown;
-      s += '<path d="M68 ' + y + " l3 -13 6 7 3 -10 3 10 6 -7 3 13 z" + '" fill="#ffd166" ' + O + "/>";
-    }
-    return s;
+  function cat() {
+    const ear = path("M31 60Q20 9 28 11Q43 11 62 35Z","ginger",3.3) +
+      path("M32 42Q28 29 31 21Q43 25 48 34Z","#ff9b94") +
+      path("M30 40L34 30L36 37L42 33L44 48Z","cream");
+    return pair(group("twitch",ear)) +
+      path("M31 45Q46 26 76 28Q111 26 122 50L129 68L124 69L130 76Q123 101 76 104Q29 101 22 76L28 69L23 67Z","ginger",3.2) +
+      path("M26 77Q41 87 60 77Q76 66 92 77Q113 87 126 77Q118 101 76 102Q34 99 26 77","cream") +
+      path("M57 32L66 44L66 30M71 30L77 48L82 30M88 31L88 44L96 33","#bd5129") +
+      pair(path("M29 53L43 57L27 60M26 62L40 65L27 69","#b84624") +
+        line("M46 50Q52 46 59 49","#993921",2.8) + oval(43,78,7,4,"#ff7c66") +
+        line("M41 82L16 78M43 86L19 91","#612e2d",2)) +
+      eyes(65,20,10,"mint") +
+      oval(67,85,11,8,"#fff6e6") + oval(85,85,11,8,"#fff6e6") +
+      group("voice",oval(76,90,5,5,"#8d374b")) +
+      line("M76 82Q72 92 65 85M76 82Q80 92 87 85") +
+      path("M70 78Q76 75 82 78Q82 81 76 84Q70 81 70 78","#d85457",2);
   }
 
-  function face(c, st) {
-    return (
-      '<g class="eyes">' + c.eyes.map((e) => e[st.eyes] || e.open).join("") + "</g>" +
-      (c.mouth[st.mouth] || c.mouth.smile || "") +
-      (c.front || "")
-    );
+  function owl() {
+    return path("M34 47L24 19Q45 20 53 30Q76 20 99 30Q110 21 128 19L118 46Q143 99 76 105Q9 99 34 47Z","plum",3) +
+      pair(path("M33 28Q48 30 61 45L41 41Z","#ddd4ff") +
+        path("M75 51Q37 18 30 66Q29 93 76 102L77 59","cream")) +
+      pair(path("M43 36Q58 30 73 48Q57 38 43 36","#342950")) +
+      eyes(66,23,12,"amber") +
+      group("specs",pair(oval(53,66,22,22,"none",4.6) + line("M32 63A21 21 0 0 1 74 63","#ffca63",2.8) +
+        shine("M37 60Q39 53 46 51") + line("M26 60l5 2",ink,4)) + line("M74 62h4",ink,4)) +
+      group("voice",path("M69 83L76 98L83 83Z","#823a3e",1.5)) +
+      path("M67 81Q76 73 85 81L76 92Z","amber",2.4);
   }
 
-  // Готовый SVG персонажа в нужном состоянии и с аксессуарами звания.
-  function svg(id, state, level) {
-    const c = CHARS.filter((x) => x.id === id)[0] || CHARS[0];
-    const st = STATES.filter((x) => x.id === state)[0] || STATES[0];
-    // Стена бобра стоит позади, лист чертежа — между телом и руками (карандаш поверх),
-    // остальные предметы — перед персонажем.
-    const all = prop(c, st.id);
-    const beaverWall = c.id === "beaver" && st.id === "work";
-    const board = st.id === "work" && c.id !== "bot" && !beaverWall;
-    const behindProp = beaverWall ? all : "";
-    const midProp = board ? all : "";
-    const frontProp = beaverWall || board ? "" : all;
-    return (
-      '<svg class="hero-svg hero-' + c.id + " st-" + st.id + '" viewBox="0 0 160 150" role="img" aria-label="' + c.name + ": " + st.title.toLowerCase() + '">' +
-      '<ellipse class="shadow" cx="80" cy="141" rx="34" ry="5"/>' +
-      behindProp +
-      '<g class="figure-root"><g class="breath">' +
-      c.back +
-      c.body +
-      '<g class="head">' + c.head + face(c, st) + "</g>" +
-      accessories(c, level || 0) +
-      midProp +
-      arm(c, "l", st.id) +
-      arm(c, "r", st.id) +
-      "</g></g>" +
-      frontProp +
-      "</svg>"
-    );
+  function beaver() {
+    return pair(oval(38,37,15,16,"wood",3) + oval(38,37,9,10,"#6c342f")) +
+      path("M35 54Q40 22 76 25Q112 21 117 54L125 72Q132 104 76 106Q20 104 27 72Z","wood",3.3) +
+      path("M61 31L57 17L73 25L86 13L85 29","#cf7345",2.5) +
+      pair(line("M48 48Q57 44 60 47","#632e29",3.5) + oval(50,82,19,16,"#ffd2a2")) +
+      eyes(61,19,8.3,"#a4c1fa") +
+      group("voice",oval(76,93,12,9,"#70243a")) +
+      path("M65 88h22v11Q86 105 76 102Q66 105 65 99Z","#fff",2.3) + line("M76 94v8",ink,1.5) +
+      pair(oval(65,81,14,12,"cream",1.7) + oval(58,79,1.3,1.3,"#a55a35") + oval(63,83,1.3,1.3,"#a55a35")) +
+      oval(76,73,13,8,"boot",2) + shine("M69 71q3-3 8-2");
+  }
+
+  function bot() {
+    return group("aerial",line("M76 29V16",ink,5) + oval(76,12,7,7,"mint",3) + group("lamp",oval(76,11,4,4,"white"))) +
+      pair(path("M29 50Q14 48 15 69Q15 85 32 81","coat",3) + line("M19 60v12","#89fcff",3)) +
+      path("M25 50Q25 26 55 26H97Q127 26 127 50V79Q127 104 96 105H56Q25 104 25 79Z","shell",3) +
+      shine("M31 45Q34 31 58 31H98") +
+      path("M34 57Q34 39 53 39H99Q118 39 118 57V75Q118 92 99 92H53Q34 92 34 75Z","glass",3) +
+      pair(line("M41 58Q42 47 52 47","#658de6",2) + line("M47 81h7","#e686d0",3)) +
+      pair('<g transform="translate(58 63)">' + group("eye-lid",group("pupil",oval(0,0,6,10,"mint") + oval(-1,-4,3,4,"#bfffff"))) +
+        group("shut-eye",line("M-6 0h12","#7cf8ff",3)) + "</g>") + smile(76,"#66f4ff") +
+      line("M68 99h16","#52699e",2);
+  }
+
+  const rigs = {
+    engineer: {head: engineer, coat: "coat", paw: "skin", shoes: "boot"},
+    cat: {head: cat, coat: "ginger", paw: "cream", shoes: "cream"},
+    bot: {head: bot, coat: "shell", paw: "coat", shoes: "shell"},
+    owl: {head: owl, coat: "plum", paw: "plum", shoes: "amber"},
+    beaver: {head: beaver, coat: "coat", paw: "wood", shoes: "wood"}
+  };
+
+  function tail(id) {
+    if (id === "beaver") return group("paddle",path("M96 133Q117 75 139 95Q164 123 103 149Z","#733e3a",3) +
+      line("M116 110l20 19M111 122l14 14M129 98l14 11M112 135l29-28M115 120l18-21","#482b32",2));
+    if (id !== "cat") return "";
+    const d = "M99 139C139 151 141 127 138 111Q135 99 142 94";
+    return group("swish",line(d,ink,19) + line(d,"#ff9a3a",13.5) +
+      line("M122 142l5-2M138 127v-4","#b74927",13) + line("M138 107q-1-8 4-13","#fff0d5",13));
+  }
+  function outfit(id,level) {
+    let art = path("M45 120Q42 94 76 93Q110 94 107 120L105 138Q100 154 76 153Q52 154 47 138Z",rigs[id].coat,3);
+    if (id === "engineer" || id === "beaver") {
+      const hi = id === "engineer" ? "amber" : "wood";
+      art += pair(path("M48 106L60 101L66 117L65 143H48Z",hi,1.8) + path("M47 124H66V130H47Z","#f7fff5") +
+        line("M51 136h10","#784431",2)) +
+        path("M64 102L76 115L88 102","#eff9ff",2) + line("M76 115v29","#193767",2) +
+        path("M47 142H105V149H47Z","boot",1.8) + path("M68 141H84V150H68Z","shell",1.6);
+    } else if (id === "bot") {
+      art += path("M56 112H96L93 136H59Z","glass",2) +
+        group("lamp",line("M65 122v6M73 122v6M81 122v6M89 122v6","#5ff7ec",4));
+    } else {
+      art += oval(76,130,21,21,"cream");
+      if (id === "owl") art += line("M62 128l5 4 5-4M80 128l5 4 5-4M71 137l5 4 5-4","#ce956a",2.4);
+      art += group("scarf",path("M50 109L46 132L63 125L61 106",id === "cat" ? "mint" : "coat",2)) +
+        path("M47 99Q76 108 105 99L104 109Q85 116 76 120Q56 116 48 109Z",id === "cat" ? "mint" : "coat",2.4) +
+        oval(76,115,5,5,"amber",1.5);
+    }
+    if (level >= 2) art += path("M86 112l4 5 6 1-4 5 1 6-7-3-6 3 1-6-4-5 6-1Z",level >= 4 ? "amber" : "shell",1.3);
+    return art;
+  }
+
+  function leg(id, left) {
+    return `<g transform="translate(${left ? 61 : 91} 142) scale(${left ? -1 : 1} 1)">
+      <g class="step step-${left ? "l" : "r"}">
+        ${line("M0 0L1 16",ink,18)}${line("M0 0L1 16",hue(rigs[id].coat),12)}
+        ${path("M-10 14Q-7 7 5 10Q18 10 18 20Q17 26-8 24Q-12 23-10 14",rigs[id].shoes,2.8)}
+        ${id === "engineer" || id === "bot" ? line("M-8 21h22","#8ba4d6",2.4) : line("M6 23v-4M12 22v-4","#ac673f",1.8)}
+      </g>
+    </g>`;
+  }
+  function arm(id, left) {
+    const c = rigs[id];
+    const wing = id === "owl";
+    const limb = wing ? path("M-5-3Q17-7 16 24Q16 39 8 34L3 32Q-4 13-5-3","plum",2.6) +
+      line("M6 17l5 12M10 11l4 11","#bdb4e8",1.8) :
+      line("M0 0Q10 8 7 24",ink,20) + line("M0 0Q10 8 7 24",hue(c.coat),14.5) +
+      line("M1 18l13-1",id === "cat" ? "#bb4c23" : "#182e6c",4) +
+      oval(7,29,9,9,c.paw,2.6) + line("M3 33l-.4 3M9 33l-.2 3","#29244785",1.5);
+    return `<g transform="translate(${left ? 46 : 106} 111) scale(${left ? -1 : 1} 1)">
+      <g class="limb limb-${left ? "l" : "r"}">${limb}
+        ${!left ? group("pencil",path("M10 26L29-4L33 0L14 30L7 34Z","amber",1.8) + line("M28 1l3 3","#fe8c88",4)) : ""}
+      </g></g>`;
+  }
+
+  function props() {
+    const board = group("plan", path("M43 111H109V144H43Z","coat",2.4) +
+      line("M51 117h49v20H51ZM70 117v9h14v11M58 131h7M92 121v8","#d7f8ff",2) +
+      group("trace",line("M76 123H89V134","#ffe566",2.4)));
+    const book = group("book", pair(path("M76 117Q61 109 42 112V142Q63 141 76 149Z","cream",2.5) +
+      line("M48 120l19 3M48 126l19 3M48 132l13 2","#c4906a",2)) +
+      line("M42 141Q61 140 76 148Q91 140 110 141","#ff6b4a",4.2) +
+      group("turn-page",path("M76 118L105 106V133L76 146Z","cream",1.5)));
+    const pad = group("pad",path("M52 121Q57 112 66 119H86Q95 112 100 121L104 136Q102 146 93 139L85 132H67L59 139Q49 145 48 136Z","glass",2.8) +
+      line("M58 127h9M62 123v9","#fefefe",3) + group("lamp",oval(93,125,3,3,"#ff6868") + oval(87,130,3,3,"#67f7e6")));
+    return board + book + pad;
+  }
+
+  function effects(level) {
+    const cup = group("sip",path("M97 114h12q12 9 0 17h-12","none",5,"#f5fbff") +
+      path("M75 110H103L101 132Q100 137 89 137Q78 137 77 132Z","shell",2.3) +
+      oval(89,111,14,4,"#80462f",2) + path("M89 117l7 4-7 4-7-4ZM82 123l6 4v6l-6-4M96 123l-6 4v6l6-4","#2956d1") +
+      group("vapor",line("M86 105q-6-5 0-10M94 104q5-4 0-11","#ffffffb5",2.4)));
+    const stars = pair(group("burst",path("M14 46l3 8 8 3-8 3-3 8-3-8-8-3 8-3ZM41 9l2 5 5 2-5 2-2 6-2-6-5-2 5-2Z","#ffed83")));
+    return cup + stars + group("dream",'<path d="M115 29h13l-13 13h13M132 10h10l-10 10h10" fill="none" stroke="#eafaff" stroke-width="4"/>') +
+      (level >= 6 ? path("M60 5l10 6 6-11 6 11 10-6-3 13H63Z","amber",2.4) : "");
+  }
+
+  function svg(id, state, level=0) {
+    const ch = CHARS.find(c => c.id === id) || CHARS[0];
+    const st = STATES.find(s => s.id === state) || STATES[0];
+    const key = ch.id;
+    const art = tail(key) + leg(key,true) + leg(key,false) +
+      group("breathing",outfit(key,level) + group("head-joint",group("tilt",rigs[key].head())) +
+        props() + arm(key,true) + arm(key,false) + effects(level));
+    // Эскизы в профиле и несколько актёров могут быть в DOM одновременно.
+    const prefix = "mascot-" + (++serial) + "-";
+    return `<svg class="hero-svg hero-${key} st-${st.id}" viewBox="0 0 152 174" role="img"
+      aria-label="${ch.name}, ${st.title.toLowerCase()}" stroke-linecap="round" stroke-linejoin="round">
+      <defs>${defs.replaceAll('id="','id="' + prefix)}</defs>
+      ${oval(76,166,42,6,"#0c102c55")}
+      ${group("posture",art).replaceAll("url(#","url(#" + prefix)}
+    </svg>`;
   }
 
   // Какое состояние показать сейчас: время суток, цель дня и последние ответы.
