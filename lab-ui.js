@@ -220,22 +220,37 @@
       const host=select.closest(".lu-related").querySelector("[data-lab]");host.dataset.lab=select.value;mount(host,select.value,onFinish);
     }});
   }
+  function actionWord(n) {
+    if (n % 100 >= 11 && n % 100 <= 14) return "действий";
+    if (n % 10 === 1) return "действие";
+    return n % 10 >= 2 && n % 10 <= 4 ? "действия" : "действий";
+  }
+  function exercises() {
+    const opening = window.BIM_CONTENT.courses.find(c => c.id === "practice").lessons.find(l => l.id === "duct-opening");
+    return [{
+      id: opening.id, title: opening.title, brief: opening.goal, product: "ОВ и КР",
+      course: "practice", family: "viewer", steps: [], stageCount: 3
+    }, ...kit.labs];
+  }
   function catalog(view,courseId) {
-    const courses=window.BIM_CONTENT.courses;
+    const all=exercises();
+    const priority=["revit","navisworks","autocad","civil3d","practice"];
+    const order=c=>priority.includes(c.id)?priority.indexOf(c.id):priority.length;
+    const courses=[...window.BIM_CONTENT.courses].sort((a,b)=>order(a)-order(b));
     view.innerHTML='<section class="lab-library"><h1>Практика в программах</h1><div class="lab-filters"><label>Курс<select data-lab-course><option value="">Все курсы</option>'+courses.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.title)+'</option>').join("")+'</select></label>'+
       '<label>Найти упражнение<input type="search" data-lab-search placeholder="Программа, команда или задача"></label></div><div data-lab-cards></div></section>';
     const filter=view.querySelector("[data-lab-course]"),search=view.querySelector("[data-lab-search]"),cards=view.querySelector("[data-lab-cards]");
     if(courses.some(c=>c.id===courseId))filter.value=courseId;
     function update(){
       const query=search.value.toLocaleLowerCase("ru").trim();
-      const list=kit.labs.filter(l=>(!filter.value||l.course===filter.value)&&[l.product,l.title,l.brief,...l.steps.map(s=>s.answer)].join(" ").toLocaleLowerCase("ru").includes(query));
+      const list=all.filter(l=>(!filter.value||l.course===filter.value)&&[l.product,l.title,l.brief,...l.steps.map(s=>s.answer)].join(" ").toLocaleLowerCase("ru").includes(query));
       cards.innerHTML='<p class="lab-total" role="status">Упражнений: '+list.length+'</p>'+courses.map(c=>{
         const inCourse=list.filter(l=>l.course===c.id);
         if(!inCourse.length)return "";
-        return '<section class="lab-shelf"><h2>'+esc(c.title)+'</h2><div>'+inCourse.map(l=>'<a class="lab-tile" href="#/lesson/'+esc(l.id)+'">'+badge(l)+'<span><small>'+esc(l.product)+'</small><b>'+esc(l.title)+'</b><small>'+l.steps.length+' действий</small></span><i aria-hidden="true">›</i></a>').join("")+'</div></section>';
+        return '<section class="lab-shelf"><h2>'+esc(c.title)+'</h2><div>'+inCourse.map(l=>'<a class="lab-tile" href="#/lesson/'+esc(l.id)+'">'+badge(l)+'<span><small>'+esc(l.product)+'</small><b>'+esc(l.title)+'</b><small>'+(l.stageCount ? l.stageCount+' этапа' : l.steps.length + ' ' + actionWord(l.steps.length))+'</small></span><i aria-hidden="true">›</i></a>').join("")+'</div></section>';
       }).join("")+(list.length?"":'<p>Попробуйте название программы или выберите другой курс.</p>');
     }
     filter.onchange=update;search.oninput=update;update();
   }
-  window.BIM_LAB_UI={mountAll,groupHtml,catalog};
+  window.BIM_LAB_UI={mountAll,groupHtml,catalog,exercises};
 })();

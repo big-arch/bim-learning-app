@@ -1,8 +1,18 @@
-const CACHE_NAME = "bim-academy-v30.1";
+const CACHE_NAME = "bim-academy-v31";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
+  "./academy.css",
+  "./clearance.css",
+  "./clearance.js",
+  "./engineering-preview.js",
+  "./engineering-preview.css",
+  "./assets/field-models.webp",
+  "./assets/inter-cyrillic.woff2",
+  "./assets/inter-latin.woff2",
+  "./assets/bim-cutaway.webp",
+  "./assets/program-models.webp",
   "./app.js",
   "./learning.js",
   "./assets/autocad.svg",
@@ -39,6 +49,8 @@ const APP_SHELL = [
   "./data/labs-drawings.js",
   "./data/labs-team.js",
   "./data/labs-server.js",
+  "./data/engineering-lessons.js",
+  "./data/opening-lesson.js",
   "./covers.js",
   "./vendor/supabase.js",
   "./data/cases.js",

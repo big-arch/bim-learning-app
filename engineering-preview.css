@@ -1,0 +1,64 @@
+.ep-box {
+  --ep-blue: #254fff;
+  --ep-paper: #f6f9ff;
+  --ep-grid: #e4ebf9;
+  --ep-tint: #d9e4ff;
+  --ep-dim: #657690;
+  --ep-rim: #f7c982;
+  margin: 22px 0;
+  padding: clamp(12px, 2.4vw, 22px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  color: var(--text);
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme="dark"] .ep-box {
+  --ep-blue: #93b1ff;
+  --ep-paper: #10192b;
+  --ep-grid: #1c2a40;
+  --ep-tint: #213967;
+  --ep-dim: #acbcd4;
+  --ep-rim: #81562d;
+}
+.ep-box h3 { margin: 0 0 14px; font-size: 18px; letter-spacing: -.025em; }
+.ep-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.ep-controls button {
+  border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px;
+  background: var(--surface-2); cursor: pointer;
+  font-size: 14px; font-weight: 600; min-height: 42px; flex: 1 1 auto;
+}
+.ep-controls button:hover { border-color: var(--ep-blue); }
+.ep-controls button[aria-pressed="true"] {
+  background: #254fff; border-color: #254fff; color: white;
+}
+.ep-controls :focus-visible { outline: 2px solid var(--ep-blue); outline-offset: 3px; }
+.ep-controls label { width: 100%; display: flex; gap: 12px; align-items: center; font-size: 15px; font-weight: 600; }
+.ep-controls output { min-width: 56px; color: var(--ep-blue); text-align: right; }
+.ep-controls input { flex: 1; min-width: 0; height: 38px; accent-color: #254fff; cursor: pointer; }
+.ep-plot {
+  padding-bottom: 10px; border-radius: 12px; overflow: hidden; text-align: center;
+  background-color: var(--ep-paper);
+  background-image: linear-gradient(var(--ep-grid) 1px, transparent 1px), linear-gradient(90deg,var(--ep-grid) 1px,transparent 1px);
+  background-size: 21px 21px;
+}
+.ep-plot small { display: block; padding-inline: 8px; color: var(--muted); font-size: 12px; }
+.ep-plot svg { display: block; width: 100%; max-width: 540px; margin: 0 auto; height: auto; }
+.ep-plot svg text { fill: var(--text); font: 600 16px var(--font); stroke: none; }
+.ep-plot svg line, .ep-plot svg path, .ep-plot svg circle {
+  stroke: var(--ep-dim); stroke-width: 1.6; fill: none; stroke-linejoin: round;
+}
+.ep-plot svg .ep-fill { fill: var(--ep-tint); stroke: var(--ep-blue); stroke-width: 2; }
+.ep-plot svg .ep-solid { fill: var(--surface); }
+.ep-plot svg .ep-dot { fill: var(--ep-blue); stroke: none; }
+.ep-plot svg .ep-blue { stroke: var(--ep-blue); stroke-width: 3; }
+.ep-plot svg .ep-dash { stroke-dasharray: 5 5; }
+.ep-plot svg .ep-insulation { fill: var(--ep-rim); }
+.ep-result { margin-top: 14px; }
+.ep-result strong { color: var(--ep-blue); font-size: 17px; }
+.ep-box .ep-result p { margin: 5px 0 0; font-size: 14px; line-height: 1.55; }
+@media (prefers-reduced-motion: no-preference) {
+  .ep-controls button { transition: background-color .16s, color .16s, border-color .16s; }
+  .ep-controls:not(:has(input)) + .ep-plot svg g { animation: ep-show .18s ease-out; }
+  @keyframes ep-show { from { opacity: .55; } to { opacity: 1; } }
+}

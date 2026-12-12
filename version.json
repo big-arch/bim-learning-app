@@ -1,7 +1,9 @@
 {
   "app": "BIM Academy",
-  "version": "2026-12-03-v30.1",
+  "version": "2026-12-12-v31",
   "features": [
+    "interactive-building-and-engineering-lessons",
+    "duct-opening-workshop",
     "revit-terra-video-notes",
     "in-lesson-software-workspaces",
     "home-dashboard-redesign",
@@ -11,7 +13,7 @@
     "rank-levels-page",
     "desktop-hero-stage-walking-talking",
     "rank-ladder-in-banner",
-    "desktop-sidebar-layout",
+    "engineering-diagrams",
     "compact-course-tiles-mobile",
     "cloud-sync-supabase-email-otp",
     "daily-training",
@@ -38,7 +40,7 @@
     "course-software-catalog-with-pricing",
     "news-sources-and-regulatory-timeline",
     "optional-rss-feed-via-proxy",
-    "news-tab-in-bottom-nav",
+    "practice-tab-in-bottom-nav",
     "feed-diagnostics-per-source",
     "cloudflare-worker-feed-proxy",
     "work-checklists-per-project",

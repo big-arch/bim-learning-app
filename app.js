@@ -432,41 +432,6 @@
     );
   }
 
-  function courseCard(course) {
-    const p = courseProgress(course);
-    return (
-      '<a class="course-card' +
-      (p.pct === 100 ? " is-done" : "") +
-      '" href="#/course/' +
-      course.id +
-      '" style="--accent:' +
-      course.accent +
-      '">' +
-      (p.pct === 100 ? '<span class="cc-done">✓ пройден</span>' : "") +
-      '<div class="cc-head">' +
-      courseIcon(course) +
-      "<div><h3>" +
-      esc(course.title) +
-      '</h3><div class="cc-sub">' +
-      esc(course.subtitle) +
-      "</div></div></div>" +
-      '<p class="cc-text">' +
-      esc(course.summary) +
-      "</p>" +
-      '<div class="progress"><i style="width:' +
-      p.pct +
-      '%"></i></div><div class="progress-meta"><span>' +
-      p.done +
-      " из " +
-      p.total +
-      " " +
-      plural(p.total, "урока", "уроков", "уроков") +
-      "</span><span>" +
-      p.pct +
-      "%</span></div></a>"
-    );
-  }
-
   function lessonRow(lesson, n) {
     const done = (state.lessons[lesson.id] || {}).done;
     const qn = (lesson.questions || []).length;
@@ -516,7 +481,7 @@
     }
     const roles = PATHS.map(p => '<option value="' + esc(p.id) + '"' + (p === rolePath ? ' selected' : '') + '>' + esc(p.title) + '</option>').join("");
     return '<section class="nh-card plan-card"><h2>'  + (course ? "Следующий шаг" : "Чему хотите научиться?") + '</h2>' + action +
-      '<details' + (course ? '' : ' open') + '><summary>Настроить мой план</summary><form id="learningPlan"><p>Выберите направление или продолжайте пользоваться каталогом.</p><label>Моя цель <input name="goal" maxlength="100" placeholder="Например, выпустить комплект чертежей" value="' + esc(state.settings.planGoal || "") + '"></label> <label>Роль <select name="role"><option value="">Любая / изучаю для себя</option>' + roles + '</select></label> <label>Направление <select name="course"><option value="">Свободное обучение</option>' + options +
+      '<details><summary>Настроить мой план</summary><form id="learningPlan"><p>Выберите направление или продолжайте пользоваться каталогом.</p><label>Моя цель <input name="goal" maxlength="100" placeholder="Например, выпустить комплект чертежей" value="' + esc(state.settings.planGoal || "") + '"></label> <label>Роль <select name="role"><option value="">Любая / изучаю для себя</option>' + roles + '</select></label> <label>Направление <select name="course"><option value="">Свободное обучение</option>' + options +
       '</select></label> <label>Минут в день <select name="minutes">' + [5,15,30].map(n => '<option' + (n === minutes ? ' selected' : '') + '>' + n + '</option>').join("") +
       '</select></label> <button class="btn soft">Сохранить</button></form>' +
       (course ? '<a href="#/quiz/diagnostic/' + course.id + '">Пройти короткую диагностику</a>' : '') + '</details></section>';
@@ -533,60 +498,157 @@
     save(); renderHome();
   });
 
+  const programIds = ["revit", "navisworks", "autocad", "civil3d"];
+  const programMarks = { revit: "R", navisworks: "N", autocad: "A", civil3d: "C" };
+  const arrowIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
+  const pageArrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>';
+
+  function programCard(course) {
+    const progress = courseProgress(course);
+    const mark = programMarks[course.id];
+    const count = progress.done ? progress.done + " из " + progress.total + " " + plural(progress.total, "урока", "уроков", "уроков")
+      : progress.total + " " + plural(progress.total, "урок", "урока", "уроков");
+    return `<a class="program-card" data-program="${course.id}" href="#/course/${course.id}">
+        <div class="program-meta">
+          ${mark ? '<span class="program-mark" aria-hidden="true">' + mark + '</span>' : courseIcon(course)}
+          <div><h3>${esc(course.title)}</h3><small>${count}</small></div>
+        </div>
+        <span class="program-go">${pageArrow}</span>
+        <div class="program-render"></div>
+        ${progress.done ? '<div class="progress"><i style="width:' + progress.pct + '%"></i></div>' : ""}
+      </a>`;
+  }
+
+  const modelTasks = [
+    { id: "roof", title: "Кровля", lesson: "lab-revit-roof", action: "Настроить скаты крыши", product: "Revit" },
+    { id: "mep", title: "Инженерные сети", lesson: "duct-opening", action: "Подобрать проём под воздуховод", product: "Координация ОВ и КР" },
+    { id: "slab", title: "Перекрытие", lesson: "lab-revit-floor", action: "Замкнуть контур перекрытия", product: "Revit" }
+  ];
+
+  function modelMarkup() {
+    return `<div class="model-frame" role="group" aria-label="Выберите элемент здания, чтобы открыть упражнение">
+      <div class="model-drawing">
+        <img class="model-building" width="1536" height="1024" fetchpriority="high" src="assets/bim-cutaway.webp"
+          alt="Три этажа офисного здания в разрезе. Между кровлей и верхним этажом видны воздуховоды и трубы.">
+        ${modelTasks.map(task => `<button type="button" data-model-part="${task.id}" class="model-pin pin-${task.id}"
+            aria-label="${task.title}. ${task.action}" aria-expanded="false" aria-controls="modelDetail">
+            <span class="pin-target" aria-hidden="true"></span><span class="pin-caption">${task.title}</span>
+          </button>`).join("")}
+      </div>
+      <div class="model-detail" id="modelDetail" hidden></div>
+    </div>`;
+  }
+
+  function mountModel() {
+    const frame = view.querySelector(".model-frame");
+    const detail = frame.querySelector(".model-detail");
+    let selected = null;
+    function closePart(restoreFocus) {
+      detail.hidden = true;
+      if (selected) {
+        selected.setAttribute("aria-expanded", "false");
+        if (restoreFocus) selected.focus({preventScroll: true});
+      }
+      selected = null;
+    }
+    frame.addEventListener("click", event => {
+      const pin = event.target.closest("[data-model-part]");
+      if (!pin || selected === pin) {
+        if (!event.target.closest("a")) closePart(true);
+        return;
+      }
+      closePart(false);
+      selected = pin;
+      const task = modelTasks.find(item => item.id === pin.dataset.modelPart);
+      const lesson = lessonById[task.lesson];
+      pin.setAttribute("aria-expanded", "true");
+      detail.innerHTML = `<button type="button" aria-label="Закрыть задание">×</button>
+        <small>${task.product} · ${lesson.minutes} мин</small>
+        <a href="#/lesson/${task.lesson}">${task.action} ${arrowIcon}</a>`;
+      detail.hidden = false;
+      detail.querySelector("a").focus({preventScroll: true});
+    });
+    frame.addEventListener("keydown", event => {
+      if (event.key === "Escape") closePart(true);
+    });
+    frame.addEventListener("focusout", event => {
+      if (event.relatedTarget && !frame.contains(event.relatedTarget)) closePart(false);
+    });
+  }
+
+  function introHtml(cont) {
+    const resume = state.settings.planCourse || state.lastLesson && lessonById[state.lastLesson] || lessonsDone();
+    const href = resume ? "#/lesson/" + cont.id : "#/courses";
+    const practiceIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>';
+    return `<section class="studio-hero">
+        <div class="studio-inner">
+          <div class="studio-copy">
+            <div class="studio-label"><span></span>Для инженеров и проектировщиков</div>
+            <h1>Изучайте BIM<br><em>на практике</em></h1>
+            <p>Осваивайте Revit, Navisworks, AutoCAD и Civil 3D на реальных задачах с пошаговым разбором.</p>
+            <div class="studio-actions">
+              <a class="studio-primary" href="${href}">${resume ? "Продолжить" : "Выбрать курс"} ${arrowIcon}</a>
+              <a class="studio-secondary" href="#/lesson/duct-opening">${practiceIcon} Попробовать тренажёр</a>
+            </div>
+          </div>
+          ${modelMarkup()}
+        </div>
+      </section>`;
+  }
+
+  const isNewLesson = lesson => lesson.id.startsWith("eng-") || lesson.id === "duct-opening";
+
+  function newTasks() {
+    const ids = ["duct-opening", "eng-revit-monitor", "eng-navis-measure", "eng-cad-align", "eng-civil-grade", "eng-bim-storeys"];
+    const lessons = ids.map(id => lessonById[id]).concat(allLessons.filter(l => isNewLesson(l) && !ids.includes(l.id)));
+    return `<section class="studio-section">
+      <div class="studio-heading"><h2>Новые задания</h2>
+        <button class="tasks-toggle" type="button" aria-controls="newTasks" aria-expanded="false"
+          data-act="more-tasks" data-total="${lessons.length}">Показать все ${lessons.length}</button>
+      </div>
+      <div id="newTasks" class="new-tasks">${lessons.map((lesson, i) => {
+        const course = courseById[lessonCourse[lesson.id]];
+        const done = state.lessons[lesson.id]?.done;
+        return `<a href="#/lesson/${lesson.id}"${i >= ids.length ? ' data-more-task hidden' : ''}>${courseIcon(course)}
+          <div><small>${esc(course.title)} · ${lesson.minutes} мин${done ? " · Пройдено" : ""}</small>
+          <b>${esc(lesson.title)}</b></div>${pageArrow}</a>`;
+      }).join("")}</div></section>`;
+  }
+
+  function studioPrograms() {
+    return `<section class="studio-section studio-courses">
+        <div class="studio-heading"><h2>Выберите программу</h2><a href="#/courses">Все курсы ${arrowIcon}</a></div>
+        <div class="program-grid">${programIds.map(id => programCard(courseById[id])).join("")}</div>
+      </section>`;
+  }
+
+  function progressStudio(covers) {
+    const name = displayName();
+    const current = rank();
+    const pct = current.next ? Math.round(((state.xp - current.cur.min) / (current.next.min - current.cur.min)) * 100) : 100;
+    return `<section class="studio-dashboard">
+      <div class="studio-ranking">
+        <h2>${name ? esc(name) + ", ваш прогресс" : "Мой прогресс"}</h2>
+        <div class="studio-rank-line"><b>${esc(current.cur.title)}</b><span>${state.xp}${current.next ? " / " + current.next.min : ""} XP</span></div>
+        <div class="progress"><i style="width:${pct}%"></i></div>
+        <a href="#/ranks">Все уровни ${arrowIcon}</a>
+      </div>
+      <div class="nh-scene"><div class="nh-scene-bg">${covers.scene()}</div>${heroStageHtml("desk")}<div class="nh-desk">${covers.desk()}</div></div>
+    </section>`;
+  }
+
   function renderHome() {
     setTop("BIM Academy", "Главная");
     const COV = window.BIM_COVERS;
-    const hour = new Date().getHours();
-    const hello = hour < 5 ? "Доброй ночи" : hour < 12 ? "Доброе утро" : hour < 18 ? "Добрый день" : "Добрый вечер";
-    const name = displayName();
     const t = todayStats();
     const goal = state.settings.goal;
-    const cont = courseById[state.settings.planCourse]?.lessons.find(l => !state.lessons[l.id]?.done && !(state.settings.diagnosed || []).includes(l.id)) || nextLesson();
+    const planned = courseById[state.settings.planCourse];
+    const cont = planned?.lessons.find(l => !state.lessons[l.id]?.done && !(state.settings.diagnosed || []).includes(l.id)) || nextLesson();
     const cc = courseById[lessonCourse[cont.id]];
     const cp = courseProgress(cc);
-    const left = cc.lessons.filter((l) => !(state.lessons[l.id] || {}).done).reduce((a, l) => a + (l.minutes || 0), 0);
-    const r = rank();
-    const ri = Math.max(0, RANKS.indexOf(r.cur));
-    const xpPct = r.next ? Math.round(((state.xp - r.cur.min) / (r.next.min - r.cur.min)) * 100) : 100;
-    const quote = HOME_QUOTES[seedOf(todayKey()) % HOME_QUOTES.length];
+    const left = cc.lessons.filter(l => !state.lessons[l.id]?.done).reduce((sum, l) => sum + (l.minutes || 0), 0);
     const due = dueMistakes().length;
-    const chip = (em, v, label) => '<div class="nh-chip-stat"><span class="nh-em">' + em + "</span><b>" + v + "</b><small>" + label + "</small></div>";
-
-    // ---- баннер ----
-    let html =
-      '<section class="nh-banner">' +
-      '<div class="nh-hello"><p class="nh-hi">' +
-      hello +
-      (name ? "," : "") +
-      "</p><h1>" +
-      (name ? esc(name) + "! 👋" : "Рады вас видеть! 👋") +
-      '</h1><p class="nh-quote">«' +
-      esc(quote) +
-      '»</p><div class="nh-actions"><a class="btn-glow" href="#/lesson/' +
-      cont.id +
-      '"><span class="bg-ico">▶</span>Продолжить обучение</a><a class="nh-link" href="#/paths"><span class="nh-em">📊</span>Моя траектория <span class="nh-arr">→</span></a></div></div>' +
-      '<div class="nh-path"><div class="nh-path-head"><b>Ваш учебный маршрут</b><a href="#/ranks">Все уровни →</a></div>' +
-      '<div class="nh-rank"><span class="nh-hex"><svg viewBox="0 0 40 44" aria-hidden="true"><path d="M20 2 L37 12 V32 L20 42 L3 32 V12 Z"/></svg><b>' +
-      (ri + 1) +
-      '</b></span><div class="nh-rank-body"><div class="nh-rank-top"><b>' +
-      esc(r.cur.title) +
-      "</b><span>" +
-      state.xp +
-      (r.next ? " / " + r.next.min : "") +
-      ' XP</span></div><div class="nh-xpbar"><i style="width:' +
-      Math.max(2, Math.min(100, xpPct)) +
-      '%"></i></div><small>' +
-      (r.next ? "Следующий уровень: " + esc(r.next.title) : "Высший уровень — вы BIM-эксперт") +
-      "</small></div></div>" +
-      '<div class="nh-chips">' +
-      chip("🔥", streakNow(), plural(streakNow(), "день подряд", "дня подряд", "дней подряд")) +
-      chip("📘", t.questions + " / " + goal, "вопросов сегодня") +
-      chip("🎯", accuracy() + "%", "точность ответов") +
-      "</div></div>" +
-      (COV
-        ? '<div class="nh-scene"><div class="nh-scene-bg">' + COV.scene() + "</div>" + heroStageHtml("desk") + '<div class="nh-desk">' + COV.desk() + "</div></div>"
-        : "") +
-      "</section>";
+    let html = progressStudio(COV);
 
     // ---- продолжить · задания · активность ----
     const qk = todayKey();
@@ -690,9 +752,6 @@
       mini("🎯", accuracy() + "%", "средняя точность") +
       "</div></section></div>";
 
-    // ---- мои курсы ----
-    html += '<section class="nh-courses" id="nhCourses">' + homeCoursesHtml() + "</section>";
-
     // ---- быстрый доступ ----
     const QA = [
       ["#/labs", "▣", "Практика в программах", "команды на учебной модели", "#257682"],
@@ -721,20 +780,11 @@
       ).join("") +
       "</div></section>";
 
-    view.innerHTML = '<div class="nh">' + planCard() + html + "</div>";
+    view.innerHTML = introHtml(cont) + '<div class="studio-content">' + studioPrograms() + newTasks() +
+      '<div class="nh">' + html + planCard() + '</div></div>';
+    mountModel();
     startHero();
   }
-
-  const HOME_QUOTES = [
-    "Больше практики — ближе к экспертности. Продолжай в том же духе!",
-    "Модель без порядка — просто красивая картинка. Порядок начинается с тебя.",
-    "Один урок в день — это 30 уроков в месяц.",
-    "Ошибка в тесте дешевле ошибки на стройке.",
-    "Сначала оси и уровни — потом всё остальное.",
-    "Каждая синхронизация — маленький шаг команды вперёд.",
-    "Хороший координатор находит причину, а не тысячу коллизий."
-  ];
-  let homeTab = "all";
 
   function fmtMinutes(m) {
     if (!m) return "всё пройдено";
@@ -745,59 +795,6 @@
   function displayName() {
     if (state.settings.name) return state.settings.name.split(/\s+/)[0];
     return "";
-  }
-
-  function homeCoursesHtml() {
-    const all = CONTENT.courses.map((c) => ({ c: c, p: courseProgress(c) }));
-    const inProg = all.filter((x) => x.p.done > 0 && x.p.pct < 100);
-    const done = all.filter((x) => x.p.pct === 100);
-    // «Все курсы» на главной — четыре самых актуальных: начатые, затем новые, завершённые в конце
-    const rankOf = (x) => (x.p.pct === 100 ? 2 : x.p.done > 0 ? 0 : 1);
-    const top = all.slice().sort((x, y) => rankOf(x) - rankOf(y)).slice(0, 4);
-    const list = homeTab === "progress" ? inProg : homeTab === "done" ? done : top;
-    const tab = (id, label, n) =>
-      '<button class="nh-tab' + (homeTab === id ? " on" : "") + '" data-act="home-tab" data-t="' + id + '">' + label + (n != null ? ' <span class="nh-badge">' + n + "</span>" : "") + "</button>";
-    return (
-      '<div class="nh-courses-head"><h2>Мои курсы</h2><div class="nh-tabs" role="tablist">' +
-      tab("all", "Все курсы") +
-      tab("progress", "В процессе", inProg.length) +
-      tab("done", "Завершённые", done.length) +
-      '</div><a class="nh-all" href="#/courses">Смотреть все →</a></div>' +
-      (list.length
-        ? '<div class="nh-course-row">' + list.map((x) => nhCourseCard(x.c, x.p)).join("") + "</div>"
-        : '<div class="nh-empty">' + (homeTab === "done" ? "Завершённых курсов пока нет — первый уже близко." : "Начните любой курс — он появится здесь.") + "</div>")
-    );
-  }
-
-  function nhCourseCard(c, p) {
-    const COV = window.BIM_COVERS;
-    return (
-      '<a class="nh-course' +
-      (p.pct === 100 ? " is-done" : "") +
-      '" href="#/course/' +
-      c.id +
-      '" style="--accent:' +
-      c.accent +
-      '"><div class="nh-course-top"><div class="nh-cover">' +
-      (COV ? COV.cover(c) : "") +
-      '</div><div class="nh-course-body"><span class="nh-tag">' +
-      esc(c.title) +
-      "</span><h3>" +
-      esc(c.subtitle) +
-      "</h3><p>" +
-      esc(c.summary) +
-      '</p></div></div><div class="nh-course-foot"><div class="nh-prog"><div class="progress"><i style="width:' +
-      p.pct +
-      '%"></i></div><b>' +
-      p.pct +
-      '%</b></div><div class="nh-course-meta"><span>📘 ' +
-      p.done +
-      " из " +
-      p.total +
-      " " +
-      plural(p.total, "урока", "уроков", "уроков") +
-      '</span><span class="nh-go" aria-hidden="true">→</span></div></div></a>'
-    );
   }
 
   function renderRanks() {
@@ -843,36 +840,57 @@
   }
 
   function labShortcut(courseId) {
-    const count = window.BIM_LABS.labs.filter(lab => !courseId || lab.course === courseId).length;
+    const count = window.BIM_LAB_UI.exercises().filter(lab => !courseId || lab.course === courseId).length;
     if (!count) return "";
     return '<a class="lab-shortcut" href="#/labs' + (courseId ? "?course=" + encodeURIComponent(courseId) : "") +
       '"><span><b>Практика в программах</b><small>' + count + " " + plural(count, "упражнение", "упражнения", "упражнений") +
       ' в учебном интерфейсе</small></span><i aria-hidden="true">›</i></a>';
   }
 
+  function filters(route, current, options) {
+    return '<nav class="course-filters" aria-label="Фильтры">' + options.map(([id, label, count]) =>
+      '<a href="#/' + route + (id === "all" ? "" : "?filter=" + id) + '"' +
+      (id === current ? ' aria-current="true"' : '') + '>' + label + ' <span>' + count + '</span></a>'
+    ).join("") + '</nav>';
+  }
+
   function renderCourses() {
     setTop("Курсы", allLessons.length + " уроков · " + allQuestions.length + " вопросов");
     const tp = totalProgress();
-    view.innerHTML =
-      '<img class="catalog-art" src="assets/workshop-banner.jpg" alt="Архитектурный макет в инженерной мастерской">' +
-      labShortcut() +
-      '<section class="section"><div class="card"><div class="row spread"><div><h3>Общий прогресс</h3><p>' +
-      tp.done +
-      " из " +
-      tp.total +
-      " уроков пройдено</p></div><b style=\"font-size:24px\">" +
-      tp.pct +
-      '%</b></div><div class="progress" style="margin-top:12px"><i style="width:' +
-      tp.pct +
-      '%"></i></div></div></section>' +
+    const courses = [...programIds.map(id => courseById[id]), ...CONTENT.courses.filter(course => !programIds.includes(course.id))];
+    const groups = {
+      all: courses,
+      started: courses.filter(c => { const p = courseProgress(c); return p.done && p.done < p.total; }),
+      done: courses.filter(c => courseProgress(c).pct === 100)
+    };
+    const query = currentRoute()[3].get("filter");
+    const active = ["started", "done"].includes(query) ? query : "all";
+    const options = [["all", "Все курсы"], ["started", "В процессе"], ["done", "Завершённые"]];
+    view.innerHTML = `<section class="academy-catalog">
+        <div class="studio-heading"><h1>Курсы</h1><span>Пройдено ${tp.done} из ${tp.total} уроков</span></div>
+        ${filters("courses", active, options.map(([id, label]) => [id, label, groups[id].length]))}
+        ${groups[active].length
+          ? '<div class="program-grid">' + groups[active].map(programCard).join("") + '</div>'
+          : '<p class="catalog-empty">' + (active === "done" ? "Здесь появятся полностью пройденные курсы." : "Пройдите первый урок, чтобы продолжить курс отсюда.") + '</p>'}
+      </section>` + labShortcut() +
       (PATHS.length
-        ? '<section class="section"><div class="section-head"><h2>Траектории</h2><a href="#/paths">все</a></div><div class="path-strip">' +
-          PATHS.map(pathCard).join("") +
-          "</div></section>"
-        : "") +
-      '<section class="section"><div class="section-head"><h2>Курсы</h2></div><div class="grid course-grid">' +
-      CONTENT.courses.map(courseCard).join("") +
-      "</div></section>";
+        ? '<section class="section"><div class="section-head"><h2>Траектории</h2><a href="#/paths">Все траектории →</a></div><div class="path-strip">' +
+          PATHS.map(pathCard).join("") + "</div></section>" : "");
+  }
+
+  function courseLessons(course) {
+    const lessons = course.lessons;
+    const groups = {
+      all: lessons,
+      hands: lessons.filter(l => (l.blocks || []).some(b => ["lab", "labset", "clearance", "preview", "sim"].includes(b.type))),
+      new: lessons.filter(isNewLesson)
+    };
+    const query = currentRoute()[3].get("filter");
+    const active = ["hands", "new"].includes(query) && groups[query].length ? query : "all";
+    const options = [["all", "Все уроки"], ["hands", "Интерактив"], ["new", "Новые"]]
+      .filter(([id]) => groups[id].length).map(([id, label]) => [id, label, groups[id].length]);
+    return '<section class="section course-list">' + filters("course/" + course.id, active, options) +
+      groups[active].map(l => lessonRow(l, lessons.indexOf(l) + 1)).join("") + "</section>";
   }
 
   function renderCourse(id) {
@@ -888,38 +906,23 @@
       '<div style="--accent:' +
       course.accent +
       '">' +
-      '<section class="section"><div class="card"><img class="course-plate" src="assets/' + esc(id) + '.svg" alt=""><div class="cc-head row">' +
-      courseIcon(course) +
-      "<div><h3>" +
-      esc(course.title) +
-      '</h3><div class="cc-sub muted small">' +
-      esc(course.level || course.subtitle) +
-      "</div></div></div><p style=\"margin-top:10px\">" +
-      esc(course.summary) +
-      '</p><div class="progress" style="margin-top:12px"><i style="width:' +
-      p.pct +
-      '%"></i></div><div class="progress-meta"><span>' +
-      p.done +
-      " / " +
-      p.total +
-      " уроков</span><span>" +
-      qn +
-      " вопросов</span></div></div></section>" +
-      labShortcut(id) +
-      (id === "revit" ? seriesShortcut() : "") +
+      `<section class="course-overview" data-program="${id}">
+        <div>
+          <small>${esc(course.level || course.subtitle)}</small>
+          <h1>${esc(course.title)}</h1>
+          <p>${esc(course.summary)}</p>
+          <div class="progress"><i style="width:${p.pct}%"></i></div>
+          <div class="progress-meta"><span>${p.done} из ${p.total} уроков</span><span>${qn} вопросов</span></div>
+        </div>
+        <div class="program-render"></div>
+      </section>` +
+      '<div class="course-shortcuts">' + labShortcut(id) +
+      (id === "revit" ? '<a class="lab-shortcut" href="' + seriesRoute + '"><span><b>' + esc(revitSeries.title) +
+        '</b><small>' + revitSeries.notes.length + ' разборов с фрагментами видео</small></span><i aria-hidden="true">›</i></a>' : "") +
+      '<a class="btn primary" href="#/quiz/course/' + id + '">Тест по курсу</a>' +
+      '<a class="btn soft" href="#/quiz/exam/' + id + '">Экзамен</a></div>' +
       (p.pct === 100 ? '<section class="section"><a class="btn primary block" href="#/cert/course/' + id + '">🎓 Курс пройден — получить сертификат</a></section>' : "") +
-      '<section class="section"><div class="btn-row">' +
-      '<a class="btn primary" href="#/quiz/course/' +
-      id +
-      '">Тест по курсу</a>' +
-      '<a class="btn soft" href="#/quiz/exam/' +
-      id +
-      '">Экзамен</a></div></section>' +
-      '<section class="section"><div class="section-head"><h2>Уроки</h2><span class="muted small">' +
-      p.total +
-      "</span></div>" +
-      course.lessons.map((l, i) => lessonRow(l, i + 1)).join("") +
-      "</section>" +
+      courseLessons(course) +
       '<section class="section"><div class="grid grid-2">' +
       actionTile("#/videos?course=" + id, "▶️", "Видеоуроки", videos.length + " " + plural(videos.length, "видео", "видео", "видео")) +
       actionTile("#/glossary?course=" + id, "📖", "Термины курса", terms.length + " " + plural(terms.length, "термин", "термина", "терминов")) +
@@ -1030,7 +1033,7 @@
 
     view.innerHTML = html;
     mountSims(view);
-    window.BIM_LAB_UI.mountAll(view, function (labId) {
+    function finishExercise(labId) {
       if ((state.lessons[labId] || {}).done) return;
       completeLesson(labId);
       save();
@@ -1040,8 +1043,11 @@
         toggle.classList.remove("soft");
         view.querySelector(".lesson-hero .row").insertAdjacentHTML("beforeend", '<span class="chip done">✓ пройден</span>');
       }
-    });
-
+    }
+    window.BIM_LAB_UI.mountAll(view, finishExercise);
+    window.BIM_PREVIEW.mount(view.querySelector("[data-preview]"), id);
+    const opening = view.querySelector("[data-opening]");
+    if (opening) window.BIM_CLEARANCE.mount(opening, () => finishExercise(id));
   }
 
   function completeLesson(id) {
@@ -1061,6 +1067,10 @@
       return at > 0 ? esc(i) + speakBtn(i.slice(0, at)) : esc(i);
     };
     switch (b.type) {
+      case "preview":
+        return '<div data-preview></div>';
+      case "clearance":
+        return '<div data-opening></div>';
       case "lab":
         return '<div data-lab="' + esc(b.lab) + '"></div>';
       case "labset":
@@ -5265,6 +5275,7 @@
       '<a class="menu-item" href="#/bookmarks"><span class="mi-ico">★</span><span class="mi-body"><b>Закладки</b><span class="mi-sub">' +
       state.bookmarks.length +
       ' сохранённых уроков</span></span></a>' +
+      '<a class="menu-item" href="#/news"><span class="mi-ico">↗</span><span class="mi-body"><b>Новости</b><span class="mi-sub">события и изменения в отрасли</span></span></a>' +
       '<a class="menu-item" href="#/checks"><span class="mi-ico">✅</span><span class="mi-body"><b>Чек-листы</b><span class="mi-sub">старт проекта, выдача, приёмка, запуск Revit Server</span></span></a>' +
       '<a class="menu-item" href="#/warnings"><span class="mi-ico">⚠️</span><span class="mi-body"><b>Предупреждения Revit</b><span class="mi-sub">' +
       WARNINGS.length +
@@ -5424,6 +5435,13 @@
       window.scrollTo(0, 0);
       return;
     }
+    if (act === "more-tasks") {
+      const expand = el.getAttribute("aria-expanded") !== "true";
+      el.setAttribute("aria-expanded", String(expand));
+      el.textContent = expand ? "Свернуть" : "Показать все " + el.dataset.total;
+      view.querySelectorAll("[data-more-task]").forEach(link => { link.hidden = !expand; });
+      return;
+    }
     if (act === "b-pick") return blitzPick(Number(el.dataset.v));
     if (act === "pick") return pick(Number(el.dataset.i));
     if (act === "check") return checkAnswer();
@@ -5483,12 +5501,6 @@
     }
     if (act === "hero-tap") return heroSay();
     if (act === "stage-tap") return stageTap(Number(el.dataset.i));
-    if (act === "home-tab") {
-      homeTab = el.dataset.t;
-      const box = document.getElementById("nhCourses");
-      if (box) box.innerHTML = homeCoursesHtml();
-      return;
-    }
     if (act === "hero-count") {
       state.settings.heroCount = Number(el.dataset.n);
       save();
@@ -5925,9 +5937,7 @@
   }
 
   themeBtn.addEventListener("click", () => {
-    const order = ["auto", "light", "dark"];
-    const cur = order.indexOf(state.settings.theme);
-    state.settings.theme = order[(cur + 1) % order.length];
+    state.settings.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     save();
     applyTheme();
     toast(
@@ -5940,16 +5950,16 @@
 
   /* ================= шапка: поиск, уведомления, профиль ================= */
 
-  const topSearch = document.getElementById("topSearch");
-  if (topSearch)
-    topSearch.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const inp = document.getElementById("topSearchInput");
-      const q = inp.value.trim();
-      location.hash = "#/search" + (q ? "?q=" + encodeURIComponent(q) : "");
-      inp.value = "";
-      inp.blur();
-    });
+  const resources = document.getElementById("resources");
+  document.addEventListener("click", event => {
+    if (!resources.contains(event.target) || event.target.closest("a")) resources.open = false;
+  });
+  resources.addEventListener("keydown", event => {
+    if (event.key === "Escape" && resources.open) {
+      resources.open = false;
+      resources.querySelector("summary").focus();
+    }
+  });
 
   function updateUserChip() {
     const el = document.getElementById("userChip");
@@ -6030,10 +6040,11 @@
     return [parts[0] || "home", parts[1], parts[2], new URLSearchParams(search || "")];
   }
 
-  const TAB_ROUTES = { home: "home", courses: "courses", tests: "tests", videos: "videos", news: "news", more: "more" };
+  const TAB_ROUTES = { home: "home", courses: "courses", labs: "labs", tests: "tests", videos: "videos", news: "news", more: "more" };
 
   function route() {
     document.body.dataset.route = currentRoute()[0];
+    resources.open = false;
     closeBell();
     updateBell();
     updateUserChip();
@@ -6057,10 +6068,22 @@
       stopStage();
     }
 
-    document.querySelectorAll(".tab").forEach((t) => {
-      t.classList.toggle("active", (TAB_ROUTES[name] || name) === t.dataset.tab);
+    const page = name === "lesson" && (a === "duct-opening" || a?.startsWith("lab-")) ? "labs"
+      : ["course", "lesson"].includes(name) ? "courses" : name === "quiz" ? "tests" : name;
+    document.querySelectorAll(".tab").forEach(tab => tab.classList.toggle("active", page === tab.dataset.tab));
+    document.querySelectorAll(".academy-menu [data-page]").forEach(link => {
+      if (link.dataset.page === page) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
     });
     backBtn.hidden = !!TAB_ROUTES[name];
+    const parent = name === "lesson" ? courseById[lessonCourse[a]] : name === "course" ? courseById[a] : null;
+    const crumbs = document.getElementById("breadcrumbs");
+    crumbs.hidden = !parent;
+    if (parent) {
+      crumbs.innerHTML = '<a href="#/courses">Курсы</a><span>›</span>' +
+        (name === "course" ? esc(parent.title) : '<a href="#/course/' + parent.id + '">' + esc(parent.title) +
+         '</a><span>›</span>Урок ' + (lessonById[a].index + 1));
+    }
 
     switch (name) {
       case "home":

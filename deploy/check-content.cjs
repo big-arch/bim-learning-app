@@ -38,6 +38,8 @@ const files = [
   "data/labs-drawings.js",
   "data/labs-team.js",
   "data/labs-server.js",
+  "data/engineering-lessons.js",
+  "data/opening-lesson.js",
   "data/editor-changes.js",
   "data/glossary.js",
   "data/videos.js",
@@ -312,17 +314,34 @@ const questions = C.courses.reduce((a, c) => a + c.lessons.reduce((b, l) => b + 
 const { labs, byId: labsById } = global.window.BIM_LABS;
 const labZones = new Set(["tab", "tool", "tree", "dialog", "field", "number", "point"]);
 const editor = fs.readFileSync(path.join(root, "editor.html"), "utf8");
-for (const file of files.filter(f => f.startsWith("data/lab"))) {
+for (const file of files.filter(f => f.startsWith("data/lab") || f.endsWith("-lessons.js") || f.endsWith("-lesson.js"))) {
   if (!editor.includes(file)) errors.push("редактор не загружает " + file);
 }
-for (const file of ["lab-ui.js", "lab-scenes.js", "labs.css"]) {
+const academyStyle = fs.readFileSync(path.join(root, "academy.css"), "utf8");
+const appCode = fs.readFileSync(path.join(root, "app.js"), "utf8");
+const previews = fs.readFileSync(path.join(root, "engineering-preview.js"), "utf8");
+const previewIds = new Set();
+for (const file of ["assets/bim-cutaway.webp", "assets/program-models.webp", "assets/field-models.webp", "assets/inter-cyrillic.woff2", "assets/inter-latin.woff2"]) {
+  if (!sw.includes("./" + file) || !fs.existsSync(path.join(root, file)) || !(appCode + academyStyle).includes(file)) {
+    errors.push("не подключён ресурс главной " + file);
+  }
+}
+for (const id of ["duct-opening", "lab-revit-roof", "lab-revit-floor"]) {
+  if (!lessonIds.has(id)) errors.push("нет задания для точки на разрезе " + id);
+}
+for (const file of ["lab-ui.js", "lab-scenes.js", "labs.css", "clearance.js", "clearance.css", "academy.css", "engineering-preview.js", "engineering-preview.css"]) {
   if (!html.includes(file) || !sw.includes("./" + file) || !fs.existsSync(path.join(root,file))) {
     errors.push("нет рабочего или офлайн-подключения " + file);
   }
 }
 for (const course of C.courses) {
   for (const lesson of course.lessons) {
+    if (lesson.id === "duct-opening" && !lesson.blocks?.some(b => b.type === "clearance")) errors.push("в уроке нет тренажёра проёма");
     for (const block of lesson.blocks || []) {
+      if (block.type === "preview") {
+        if (!previews.includes('"' + lesson.id + '":')) errors.push(lesson.id + ": нет интерактивной схемы");
+        previewIds.add(lesson.id);
+      }
       if (block.type === "lab" && !labsById[block.lab]) errors.push(lesson.id + ": отсутствует рабочее место");
       if (block.type === "labset" && (!block.ids.length || block.ids.some(id => !labsById[id]))) errors.push(lesson.id + ": недоступная практика");
     }
@@ -357,6 +376,7 @@ console.log(
   " | слов в словаре: " + vocab.length +
   " | компаньонов: " + (HR ? HR.chars.length : 0) +
   " | тренажёров: " + Object.keys(SIMS).length +
+  " | интерактивных схем: " + previewIds.size +
   " | практикумов в интерфейсе: " + labs.length +
   " | действий в практикумах: " + labs.reduce((n, l) => n + l.steps.length, 0) +
   " | траекторий: " + (C.paths || []).length +
