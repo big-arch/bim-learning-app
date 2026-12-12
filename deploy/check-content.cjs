@@ -283,11 +283,24 @@ else {
 }
 
 // Компаньоны: оба стиля должны рисовать каждого героя во всех состояниях.
-["heroes.js", "heroes-pixel.js", "heroes.css", "stage.js", "stage.css", "studio-office.css"].forEach((f) => {
+["heroes.js", "heroes-pixel.js", "heroes.css", "stage.js", "stage.css", "studio-office.css", "office-model.css"].forEach((f) => {
   if (!fs.existsSync(path.join(root, f))) return errors.push("нет файла " + f);
   if (!html.includes(f)) errors.push(f + " не подключён в index.html");
   if (!sw.includes("./" + f)) errors.push(f + " не добавлен в APP_SHELL в sw.js");
 });
+// Интерактивный корпус загружается при прокрутке до бюро и работает без сети.
+const stageCode = fs.readFileSync(path.join(root, "stage.js"), "utf8");
+const modelCode = fs.readFileSync(path.join(root, "office-model.js"), "utf8");
+for (const file of ["office-model.js", "office-bot.js", "vendor/three-r187.min.js"]) {
+  if (!(stageCode + modelCode).includes("./" + file) || !sw.includes("./" + file) || !fs.existsSync(path.join(root, file))) {
+    errors.push("не подключён модуль 3D-бюро " + file);
+  }
+}
+if (!fs.existsSync(path.join(root, "vendor/three-LICENSE"))) errors.push("нет лицензии Three.js");
+for (const id of ["eng-revit-monitor", "lab-revit-floor", "duct-opening", "lab-revit-roof"]) {
+  if (!lessonIds.has(id) || !modelCode.includes('"' + id + '"')) errors.push("нет урока для уровня 3D-модели " + id);
+}
+
 require(path.join(root, "heroes.js"));
 require(path.join(root, "heroes-pixel.js"));
 const HR = global.window.BIM_HEROES;

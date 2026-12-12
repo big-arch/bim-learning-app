@@ -8,6 +8,7 @@
   const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   const pause = icon("M8 5v14M16 5v14");
   const play = icon("M7 4l12 8-12 8z");
+  const cube = icon("M12 2 22 7v10l-10 5-10-5V7zM2 7l10 5 10-5M12 12v10");
   const shuffle = icon("M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3.5-2 5-4m2-4c1.5-2 3-4 5-4h3m-3-3 3 3-3 3");
   let paused = false;
   let roster = 0;
@@ -22,13 +23,18 @@
     let crew, raf, last, elapsed = 0, step = 0, exchange = 0;
     let visible = false, running = false, mode, sequenceTime, dialog;
     let span = 0, speaker = null, greet = true;
-    controls.innerHTML = (count > 1 ? `<button type="button" class="crew-next">${shuffle}Сменить команду</button>` : "") +
+    let model = null, pending = false, disposed = false, inspecting = false;
+    controls.innerHTML = '<button type="button" class="crew-model-open" aria-haspopup="dialog" hidden>' +
+      cube + '3D-модель</button>' +
+      (count > 1 ? `<button type="button" class="crew-next" title="Сменить команду" aria-label="Сменить команду">${shuffle}<span>Сменить команду</span></button>` : "") +
       '<button type="button" class="crew-pause"></button>';
     const pauseBtn = controls.querySelector(".crew-pause");
     const nextBtn = controls.querySelector(".crew-next");
     el.innerHTML = '<button class="crew-scan" type="button" aria-label="Подсветить модель здания" title="Подсветить модель здания"></button>' +
       '<div class="crew-speech" aria-live="polite" aria-atomic="true"></div>';
     const speech = el.querySelector(".crew-speech");
+    const scanButton = el.querySelector(".crew-scan");
+    const expand = controls.querySelector(".crew-model-open");
 
     function pose(actor, state) {
       if (state === actor.state) return;
@@ -145,6 +151,7 @@
       speech.setAttribute("aria-live",manual ? "polite" : "off");
       speech.textContent = text;
       speech.dataset.speaker = actor.id;
+      speech.dataset.lead = String(actor.i === 0);
       placeSpeech();
       speech.classList.add("show");
     }
@@ -181,13 +188,13 @@
       say(actor,lines[n % lines.length],true);
     }
 
-    function scan() {
+    function scan(line) {
       setMode("scan",3.8,"scan");
       for (const actor of crew) {
         pose(actor,"idle");
         actor.button.classList.add("looking-up");
       }
-      say(crew[0],"Сверяем этажи. Видишь подсвеченный уровень?",true);
+      say(crew[0],line || "Сверяем этажи. Видишь подсвеченный уровень?",true);
     }
 
     function startWorking() {
@@ -239,6 +246,11 @@
       if (!running) return;
       const dt = Math.min(.08, (now-last)/1000);
       last = now;
+      model?.tick(dt);
+      if (inspecting) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       elapsed += dt;
       for (const actor of crew) if (actor.walk) walkFrame(actor,dt);
       if (mode === "work" && elapsed > 2.1) {
@@ -248,15 +260,36 @@
       raf = requestAnimationFrame(frame);
     }
 
+    // Не загружаем рендерер до появления бюро на экране.
+    function loadModel() {
+      if (pending || disposed) return;
+      pending = true;
+      import("./office-model.js?v=33").then(api => {
+        if (disposed || !scene.isConnected) return;
+        model = api.mount(scene,scanButton,expand,{
+          scan,
+          inspect(open) {
+            inspecting = open;
+            if (!disposed) updatePlayback();
+          }
+        });
+        model?.pause(!running);
+      }).catch(error => console.warn("Бюро использует векторную модель",error));
+    }
+
     function updatePlayback() {
       cancelAnimationFrame(raf);
-      running = visible && !paused && !document.hidden && !reduced.matches;
-      scene.classList.toggle("is-paused", !running);
+      running = (visible || inspecting) && !paused && !document.hidden && !reduced.matches;
+      if (visible && !document.hidden) loadModel();
+      model?.pause(!running);
+      scene.classList.toggle("is-paused", !running || inspecting);
       pauseBtn.hidden = reduced.matches;
-      pauseBtn.innerHTML = paused ? play + "Продолжить" : pause + "Пауза";
+      pauseBtn.title = paused ? "Продолжить" : "Пауза";
+      pauseBtn.setAttribute("aria-label",pauseBtn.title);
+      pauseBtn.innerHTML = (paused ? play : pause) + "<span>" + pauseBtn.title + "</span>";
       if (!running) return;
       last = performance.now();
-      if (greet) {
+      if (greet && !inspecting) {
         greet = false;
         say(crew[0],options.lines()[0]);
       }
@@ -278,7 +311,7 @@
 
     pauseBtn.onclick = () => { paused = !paused; updatePlayback(); };
     if (nextBtn) nextBtn.onclick = () => { roster = (roster + count-1) % guests.length; setup(); };
-    el.querySelector(".crew-scan").onclick = scan;
+    scanButton.onclick = event => model ? model.click(event) : scan();
     setup();
     const bounds = new ResizeObserver(layout);
     bounds.observe(el);
@@ -291,7 +324,9 @@
     reduced.addEventListener("change",updatePlayback);
     document.addEventListener("visibilitychange",updatePlayback);
     return () => {
+      disposed = true;
       running = false;
+      model?.dispose();
       cancelAnimationFrame(raf);
       bounds.disconnect();
       visibility.disconnect();

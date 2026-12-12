@@ -1,7 +1,8 @@
 {
   "app": "BIM Academy",
-  "version": "2026-12-12-v32",
+  "version": "2026-12-12-v33",
   "features": [
+    "threejs-office-model",
     "interactive-office-character-rigs",
     "interactive-building-and-engineering-lessons",
     "duct-opening-workshop",

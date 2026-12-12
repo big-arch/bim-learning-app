@@ -1,4 +1,4 @@
-const CACHE_NAME = "bim-academy-v32";
+const CACHE_NAME = "bim-academy-v33";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -34,6 +34,10 @@ const APP_SHELL = [
   "./heroes-pixel.js",
   "./heroes.css",
   "./stage.js",
+  "./office-model.css",
+  "./office-model.js",
+  "./office-bot.js",
+  "./vendor/three-r187.min.js",
   "./stage.css",
   "./studio-office.css",
   "./sims.js",
