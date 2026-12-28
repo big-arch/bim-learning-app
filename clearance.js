@@ -121,25 +121,25 @@
       ${ghost}${sides}`;
   }
 
-  function restore() {
+  function restore(resetAt) {
     try {
       const saved = JSON.parse(sessionStorage.getItem(cacheKey));
       const task = tasks[saved?.index];
-      if (task && Number.isInteger(saved.index) && task.fields.every(key => {
+      if (task && (saved.resetAt || 0) === resetAt && Number.isInteger(saved.index) && task.fields.every(key => {
         const n = saved.model[key];
         const {min, max, step} = controls[key];
         return Number.isInteger(n) && n >= min && n <= max && (n - min) % step === 0;
       })) {
         const model = {...task.initial};
         for (const key of task.fields) model[key] = saved.model[key];
-        return {index: saved.index, model, done: saved.done === true};
+        return {index: saved.index, model};
       }
     } catch { /* Хранилище может быть недоступно в приватном режиме. */ }
-    return {index: 0, model: {...tasks[0].initial}, done: false};
+    return {index: 0, model: {...tasks[0].initial}};
   }
 
-  function mount(root, onComplete) {
-    let {index, model, done} = restore();
+  function mount(root, onComplete, resetAt = 0) {
+    let {index, model} = restore(resetAt);
     let task = tasks[index];
     let preview = false;
     let passed = false;
@@ -152,7 +152,7 @@
     const get = selector => widget.querySelector(selector);
 
     function save() {
-      try { sessionStorage.setItem(cacheKey, JSON.stringify({index, model, done})); } catch {}
+      try { sessionStorage.setItem(cacheKey, JSON.stringify({index, model, resetAt})); } catch {}
     }
 
     function update() {
@@ -249,8 +249,8 @@
           return;
         }
         passed = true;
-        if (index === tasks.length - 1 && !done) {
-          done = true;
+        // За начисление XP отвечает общий прогресс, а не черновик в этой вкладке.
+        if (index === tasks.length - 1) {
           save();
           update();
           if (onComplete) onComplete();

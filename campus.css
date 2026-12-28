@@ -1,0 +1,130 @@
+/* Встроенные расчёты и проверка фрагментов документации. */
+body[data-route="lesson"] .lesson-page.campus-lesson,
+body[data-route="lesson"]:has(.campus-lesson) .page-context { max-width:960px; }
+.campus-lesson { margin-inline:auto; }
+.campus-lesson .lesson-hero { margin-bottom:10px; }
+.north-companion { background:var(--surface); border:1px solid var(--border); border-radius:16px; }
+.north-companion summary { list-style:none; cursor:pointer; display:grid; grid-template-columns:1fr auto; gap:6px 12px; padding:18px; }
+.north-companion summary::-webkit-details-marker { display:none; }
+.north-companion summary span { color:var(--link); font-size:13px; font-weight:610; }
+.north-companion summary strong { grid-column:1; line-height:1.35; font-size:16px; font-weight:625; }
+.north-companion summary::after { content:"+"; color:var(--link); font-size:22px; grid-column:2; grid-row:1 / 3; align-self:center; }
+.north-companion[open] summary::after { content:"−"; }
+.north-companion .lu-related { margin:0; }
+.north-companion .lu-brief { padding-inline:16px; padding-bottom:6px; }
+.north-companion .lu-brief a { color:var(--link); }
+.north-companion .lu-related > h4, .north-companion .lu-brief h3 { display:none; }
+.campus-lesson .lesson-hero .chip.accent { color:var(--link); background:color-mix(in srgb,var(--link) 10%,var(--surface)); }
+.north-work [data-practice="lab"] { min-height:42px; padding-block:5px; font-weight:610; color:var(--link); }
+.campus-lesson .north-companion summary:focus-visible { outline:3px solid var(--link); outline-offset:3px; border-radius:14px; }
+.campus-lesson .block:has([data-campus-practice]) { margin:20px 0 26px; }
+.north-work { border-radius:22px; padding:20px; border:1px solid var(--border); background:var(--surface); color:var(--text); }
+.north-work * { min-width:0; }
+.north-work button { color:var(--text); background:none; border:none; padding:0; font:inherit; cursor:pointer; }
+.north-work :is(button, input, summary, a):focus-visible { outline:3px solid var(--link); outline-offset:3px; }
+.north-work :is(h3, label, p, strong,button) { overflow-wrap:anywhere; }
+.north-work .north-button { border-radius:12px; padding:12px 18px; min-height:46px; color:white; text-align:center;
+  background:#244ff3; display:inline-flex; align-items:center; justify-content:center; font-size:15px; font-weight:625; line-height:1.3; }
+.north-work .north-button:hover { background:#173cd3; }
+.north-work p { font-size:15px; line-height:1.5; margin:6px 0 0; }
+.north-work h3, .north-answer label { font-size:clamp(18px,1.65vw,22px); line-height:1.25; letter-spacing:-.03em; margin:0; font-weight:660; color:inherit; }
+.north-modes { display:inline-flex; gap:4px; border-radius:13px; padding:4px; background:var(--bg); border:1px solid var(--border); margin-bottom:17px; }
+.north-modes button { padding:10px 14px; border-radius:10px; font-size:14px; font-weight:560; color:var(--muted); }
+.north-modes [aria-pressed="true"] { background:var(--surface); box-shadow:0 1px 6px #1129511a; color:var(--link); }
+.north-calc { display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); gap:clamp(20px,3vw,42px); align-items:center; }
+.north-paper { color:#153567; background:#f0f6ff; border-radius:15px; border:1px solid #d8e4f7; overflow:hidden; }
+.north-caption { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:13px; font-weight:560; padding:13px 17px; line-height:1.25; }
+.north-paper .north-caption { color:#425f8d; padding-bottom:9px; }
+.north-paper .north-caption b { color:#193e75; font-weight:630; }
+.north-drawing { display:block; height:auto; width:100%; background-image:linear-gradient(90deg,#6388cc16 1px,transparent 1px),linear-gradient(#6388cc16 1px,transparent 1px); background-size:18px 18px; }
+.north-drawing :is(path,rect,circle) { fill:none; stroke:#274cb8; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }
+.north-drawing .part { stroke:#2860d8; fill:#bdd9ff; }
+.north-drawing .alt { stroke:#117c79; fill:#8bdfd8; }
+.north-drawing .cut { stroke:#325791; fill:#f0f6ff; stroke-dasharray:4 3; }
+.north-drawing .trace { stroke:#e97726; stroke-width:3.25; }
+.north-drawing .dim { stroke:#375892; stroke-width:1.2; }
+.north-drawing .guide { stroke:#6886ae; stroke-width:1; stroke-dasharray:5 3; }
+.north-drawing .tag circle { fill:#2454c6; stroke:white; stroke-width:1.5; }
+.north-drawing .wanted circle { fill:#b94909; }
+.reveal .north-drawing .wanted circle { fill:#007e61; }
+.north-drawing text { fill:white; font:650 13px Inter,sans-serif; }
+.north-dimensions { display:grid; padding:0 16px 5px; }
+.north-dimensions > div { display:grid; grid-template-columns:23px 1fr auto; align-items:center; gap:10px; padding:9px 0; border-top:1px solid #d7e4f9; font-size:14px; line-height:1.3; }
+.north-dimensions b { display:grid; place-items:center; border-radius:50%; background:#2454c6; color:white; height:23px; font-size:13px; font-weight:610; }
+.north-dimensions strong { font-size:16px; font-weight:655; font-variant-numeric:tabular-nums; }
+.north-answer, .north-example { display:grid; align-content:center; gap:14px; padding:6px 14px 6px 0; }
+.number-group { display:flex; align-items:center; border:1px solid var(--border); background:var(--bg); border-radius:12px; min-height:50px; }
+.number-group span { padding:0 16px 0 0; font-weight:560; color:var(--muted); }
+.number-group input { width:100%; padding:12px 14px; border:none; background:none; color:var(--text); font-size:18px; font-weight:580; font-variant-numeric:tabular-nums; }
+.number-group:focus-within { outline:2px solid var(--link); }
+.north-work .number-group input:focus { outline:none; }
+.number-group:has([aria-invalid]) { border-color:#d06743; }
+.north-tip { font-size:14px; color:var(--text); }
+.north-tip summary { padding:6px 0; color:var(--link); cursor:pointer; font-weight:600; }
+.north-tip strong { display:block; margin-top:8px; }
+.north-example p { margin:0; }
+.north-example label { font-size:14px; font-weight:620; }
+.north-example input[type=range] { height:28px; margin:-8px 0 0; width:100%; accent-color:var(--link); cursor:ew-resize; }
+.north-formula { background:var(--bg); padding:12px 16px; font-variant-numeric:tabular-nums; font-size:18px; line-height:1.4; color:var(--link); border-radius:12px; }
+.north-work #caseError:empty { display:none; }
+.north-work #caseError:not(:empty) { color:#863400; background:#fff0df; padding:12px 14px; border-radius:12px; font-size:14px; line-height:1.45; }
+html[data-theme="dark"] .north-work #caseError:not(:empty) { background:#4d3327; color:#ffd2ac; }
+.north-reference { display:inline-block; font-size:13px; line-height:1.4; color:var(--muted); padding:10px 2px 0; }
+.north-reference:hover { color:var(--link); }
+
+.north-inspect { display:grid; gap:16px; }
+.inspect-step span { color:var(--link); font-size:13px; font-weight:600; }
+.inspect-step h3 { margin-top:5px; }
+.north-records { overflow:hidden; border:1px solid var(--border); border-radius:15px; }
+.north-records .north-caption { color:var(--muted); background:var(--bg); font-size:14px; font-weight:580; }
+.north-choice { display:flex; align-items:center; }
+.north-choice:not(:first-child) { border-top:1px solid var(--border); }
+.north-choice > button:not(.say) { display:grid; grid-template-columns:minmax(57px,16%) minmax(0,1fr) 18px; align-items:center; gap:12px; flex:1;
+  padding:16px; text-align:left; min-height:58px; font-size:15px; line-height:1.42; }
+.north-choice [data-action-index]:not(.say) { grid-template-columns:26px minmax(0,1fr) 18px; }
+.north-choice button:focus-visible { outline-offset:-3px; border-radius:8px; }
+.north-choice b { color:var(--link); font-size:14px; font-weight:650; }
+.north-choice i { font-size:18px; font-style:normal; color:var(--muted); }
+.north-choice [aria-invalid="true"] { background:color-mix(in srgb,#e96b32 11%,transparent); }
+.north-choice button.say, .north-picked button.say { width:42px; min-height:44px; margin-right:6px; font-size:16px; }
+.north-picked, .case-success { background:color-mix(in srgb,#13b492 9%,var(--surface)); padding:18px; border-radius:14px; }
+.north-picked strong, .case-success h3 { color:#007054; }
+html[data-theme="dark"] :is(.north-picked strong,.case-success h3) { color:#80efd1; }
+.north-picked button[data-practice], .case-actions button, .north-secondary { color:var(--link); font-size:14px; font-weight:600; padding:10px 0; }
+.north-picked button[data-practice] { padding-bottom:0; }
+.case-actions { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; margin-top:14px; }
+.case-actions button { color:var(--muted); }
+.north-picked:focus, .case-success:focus, .inspect-step h3:focus { outline:none; }
+@media(hover:hover) {
+  .north-choice button:not(.say):hover { background:color-mix(in srgb,var(--link) 7%,transparent); }
+  .north-choice:hover i, .north-modes button:hover { color:var(--link); }
+  .case-actions button:hover,.north-secondary:hover { text-decoration:underline; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .north-records, .case-success, .north-picked, .north-example { animation:arrive .24s ease-out backwards; }
+}
+@media(max-width:760px) {
+  .north-work { padding:15px; border-radius:18px; }
+  .north-calc { grid-template-columns:1fr; gap:19px; }
+  .north-answer, .north-example { padding:0; gap:12px; }
+  .north-modes { display:grid; grid-template-columns:auto auto; margin-bottom:12px; }
+  .north-modes button { padding:10px 5px; font-size:13px; }
+  .north-drawing { max-height:195px; }
+  .north-dimensions { padding-inline:12px; }
+  .north-dimensions > div { font-size:13px; }
+  .north-choice > button:not(.say) { font-size:14px; padding:12px 11px; gap:8px; grid-template-columns:minmax(48px,23%) minmax(0,1fr) 14px; }
+  .north-choice > button[data-action-index]:not(.say) { grid-template-columns:18px minmax(0,1fr) 14px; }
+  .north-choice b { font-size:13px; }
+  .north-choice button.say { width:35px; margin-right:2px; }
+  .north-records .north-caption { padding:12px; font-size:13px; }
+  .north-picked,.case-success { padding:14px; }
+  .case-actions { gap:4px 12px; }
+  .campus-lesson .block p { font-size:15px; line-height:1.46; }
+}
+@media(max-width:380px) {
+  .north-work { padding:12px; }
+  .north-modes button { font-size:12px; }
+  .north-choice > button:not(.say) { grid-template-columns:50px 1fr; padding-inline:9px; }
+  .north-choice > button[data-action-index]:not(.say) { grid-template-columns:16px 1fr; }
+  .north-choice i { display:none; }
+}

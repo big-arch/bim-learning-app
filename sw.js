@@ -1,4 +1,4 @@
-const CACHE_NAME = "bim-academy-v33";
+const CACHE_NAME = "bim-academy-v34";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -12,6 +12,10 @@ const APP_SHELL = [
   "./assets/inter-cyrillic.woff2",
   "./assets/inter-latin.woff2",
   "./assets/bim-cutaway.webp",
+  "./assets/campus-north.webp",
+  "./campus.js",
+  "./campus.css",
+  "./cabinet.css",
   "./assets/program-models.webp",
   "./app.js",
   "./learning.js",
@@ -27,6 +31,9 @@ const APP_SHELL = [
   "./assets/revitserver.svg",
   "./assets/software.svg",
 
+  "./data/campus-kit.js",
+  "./data/campus-measure.js",
+  "./data/campus-inspect.js",
   "./data/editor-changes.js",
   "./icons/training-sheet.svg",
   "./icons/training-schedule.svg",

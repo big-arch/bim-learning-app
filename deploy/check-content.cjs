@@ -40,6 +40,9 @@ const files = [
   "data/labs-server.js",
   "data/engineering-lessons.js",
   "data/opening-lesson.js",
+  "data/campus-kit.js",
+  "data/campus-measure.js",
+  "data/campus-inspect.js",
   "data/editor-changes.js",
   "data/glossary.js",
   "data/videos.js",
@@ -340,14 +343,14 @@ const questions = C.courses.reduce((a, c) => a + c.lessons.reduce((b, l) => b + 
 const { labs, byId: labsById } = global.window.BIM_LABS;
 const labZones = new Set(["tab", "tool", "tree", "dialog", "field", "number", "point"]);
 const editor = fs.readFileSync(path.join(root, "editor.html"), "utf8");
-for (const file of files.filter(f => f.startsWith("data/lab") || f.endsWith("-lessons.js") || f.endsWith("-lesson.js"))) {
+for (const file of files.filter(f => f.startsWith("data/lab") || f.startsWith("data/campus-") || f.endsWith("-lessons.js") || f.endsWith("-lesson.js"))) {
   if (!editor.includes(file)) errors.push("редактор не загружает " + file);
 }
 const academyStyle = fs.readFileSync(path.join(root, "academy.css"), "utf8");
 const appCode = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const previews = fs.readFileSync(path.join(root, "engineering-preview.js"), "utf8");
 const previewIds = new Set();
-for (const file of ["assets/bim-cutaway.webp", "assets/program-models.webp", "assets/field-models.webp", "assets/inter-cyrillic.woff2", "assets/inter-latin.woff2"]) {
+for (const file of ["assets/campus-north.webp", "assets/bim-cutaway.webp", "assets/program-models.webp", "assets/field-models.webp", "assets/inter-cyrillic.woff2", "assets/inter-latin.woff2"]) {
   if (!sw.includes("./" + file) || !fs.existsSync(path.join(root, file)) || !(appCode + academyStyle).includes(file)) {
     errors.push("не подключён ресурс главной " + file);
   }
@@ -355,7 +358,7 @@ for (const file of ["assets/bim-cutaway.webp", "assets/program-models.webp", "as
 for (const id of ["duct-opening", "lab-revit-roof", "lab-revit-floor"]) {
   if (!lessonIds.has(id)) errors.push("нет задания для точки на разрезе " + id);
 }
-for (const file of ["lab-ui.js", "lab-scenes.js", "labs.css", "clearance.js", "clearance.css", "academy.css", "engineering-preview.js", "engineering-preview.css"]) {
+for (const file of ["cabinet.css", "campus.css", "campus.js", "lab-ui.js", "lab-scenes.js", "labs.css", "clearance.js", "clearance.css", "academy.css", "engineering-preview.js", "engineering-preview.css"]) {
   if (!html.includes(file) || !sw.includes("./" + file) || !fs.existsSync(path.join(root,file))) {
     errors.push("нет рабочего или офлайн-подключения " + file);
   }
@@ -405,6 +408,7 @@ console.log(
   " | интерактивных схем: " + previewIds.size +
   " | практикумов в интерфейсе: " + labs.length +
   " | действий в практикумах: " + labs.reduce((n, l) => n + l.steps.length, 0) +
+  " | задач кампуса: " + C.courses.reduce((n,c) => n + c.lessons.filter(l=>l.campus).length, 0) +
   " | траекторий: " + (C.paths || []).length +
   " | кейсов: " + (C.cases || []).length
 );

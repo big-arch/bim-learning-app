@@ -77,19 +77,21 @@
     if(lab.scene==="offset")return {min:50,max:450,step:25,start:200,label:"Расстояние смещения",unit:"мм"};
     return null;
   }
-  function readStep(lab) {
+  // Старые черновики соответствуют профилю до первого сброса.
+  const stepKey=(lab,resetAt)=>"bim-lab.step.v1."+lab.id+(resetAt ? "."+resetAt : "");
+  function readStep(lab,resetAt) {
     let n=0;
-    try {n=Number(sessionStorage.getItem("bim-lab.step.v1."+lab.id));}catch{}
+    try {n=Number(sessionStorage.getItem(stepKey(lab,resetAt)));}catch{}
     return Number.isInteger(n)&&n>=0&&n<=lab.steps.length?n:0;
   }
-  function writeStep(lab,n) {
-    try {sessionStorage.setItem("bim-lab.step.v1."+lab.id,n);}catch{}
+  function writeStep(lab,n,resetAt) {
+    try {sessionStorage.setItem(stepKey(lab,resetAt),n);}catch{}
   }
-  function mount(root,id,onFinish) {
+  function mount(root,id,onFinish,resetAt) {
     const lab=kit.byId[id];
     if(!lab)return;
     const theme=themeOf(lab);
-    const ui={n:readStep(lab), hint:false, before:false, message:"", error:false, param:null};
+    const ui={n:readStep(lab,resetAt), hint:false, before:false, message:"", error:false, param:null};
     const experimentSpec=experiment(lab);
     function paint(focus=false) {
       const finished=ui.n===lab.steps.length, s=lab.steps[ui.n] || {}, history=lab.steps.slice(0,ui.n);
@@ -172,7 +174,7 @@
         return;
       }
       ui.n++;ui.hint=false;ui.error=false;ui.message=s.why;
-      writeStep(lab,ui.n);paint(true);
+      writeStep(lab,ui.n,resetAt);paint(true);
       if(ui.n===lab.steps.length&&onFinish)onFinish(lab.id);
     }
     root.onclick=e=>{
@@ -185,7 +187,7 @@
           ui.message=ui.hint?zoneLabels[current.zone]+" → "+(current.zone==="number"?current.label+" ("+current.unit+")":current.answer):"";ui.error=false;paint();
           root.querySelector('[data-lab-action="hint"]').focus({preventScroll:true});break;
         }
-        case "reset": ui.n=0;ui.hint=false;ui.before=false;ui.error=false;ui.message="";ui.param=null;writeStep(lab,0);paint(true);break;
+        case "reset": ui.n=0;ui.hint=false;ui.before=false;ui.error=false;ui.message="";ui.param=null;writeStep(lab,0,resetAt);paint(true);break;
         case "compare": ui.before=!ui.before;ui.message=ui.before?"Исходное состояние.":"Результат упражнения.";paint();root.querySelector('[data-lab-action="compare"]').focus({preventScroll:true});break;
       }
     };
@@ -214,10 +216,10 @@
       (labs.length>1?'<label>Упражнение <select data-lab-switch>'+labs.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.product+" · "+l.title)+'</option>').join("")+'</select></label>':"")+
       '<div data-embedded data-lab="'+esc(labs[0].id)+'"></div></div>';
   }
-  function mountAll(view,onFinish) {
-    view.querySelectorAll("[data-lab]").forEach(host=>mount(host,host.dataset.lab,onFinish));
+  function mountAll(view,onFinish,resetAt) {
+    view.querySelectorAll("[data-lab]").forEach(host=>mount(host,host.dataset.lab,onFinish,resetAt));
     view.querySelectorAll("[data-lab-switch]").forEach(select=>{select.onchange=()=>{
-      const host=select.closest(".lu-related").querySelector("[data-lab]");host.dataset.lab=select.value;mount(host,select.value,onFinish);
+      const host=select.closest(".lu-related").querySelector("[data-lab]");host.dataset.lab=select.value;mount(host,select.value,onFinish,resetAt);
     }});
   }
   function actionWord(n) {

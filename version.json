@@ -1,7 +1,10 @@
 {
   "app": "BIM Academy",
-  "version": "2026-12-12-v33",
+  "version": "2026-12-28-v34",
   "features": [
+    "study-dashboard-and-course-roadmap",
+    "campus-north-100-interactive-lessons",
+    "clearance-retry-after-progress-reset",
     "threejs-office-model",
     "interactive-office-character-rigs",
     "interactive-building-and-engineering-lessons",
